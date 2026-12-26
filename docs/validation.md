@@ -1,6 +1,6 @@
 # 0.2.0 实测记录
 
-> 此页记录更名前的 ACP 直连与转发测试。0.3.0 的 MCP 验证见[客户端实测](../lab/clients/README.md)。
+> 此页记录更名前的 ACP 直连与转发测试。当前版本的 MCP 验证见[客户端实测](../lab/clients/README.md)。
 
 2026-12-26 · macOS 27.3 arm64 · Node.js 23.11.0 · ACP v1
 

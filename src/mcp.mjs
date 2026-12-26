@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { setImmediate as yieldIO } from 'node:timers/promises'
-import { realpath, stat } from 'node:fs/promises'
+import { resolveWorkspace } from './setup.mjs'
 import { hello } from './client.mjs'
 import { readFrames, writeFrame } from './frames.mjs'
 import { deadline } from './process.mjs'
@@ -161,11 +161,7 @@ class Connection {
 }
 
 export async function serveMcp(command, opts) {
-  let cwd
-  try {
-    cwd = await realpath(opts.cwd ?? process.cwd())
-    if (!(await stat(cwd)).isDirectory()) throw new Error()
-  } catch { throw new Error('USAGE') }
+  const cwd = await resolveWorkspace(opts.cwd)
 
   const pool = new SessionPool(command, { ...opts, cwd })
   let interrupted = false

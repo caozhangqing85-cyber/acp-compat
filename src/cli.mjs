@@ -1,7 +1,7 @@
 import { parseArgs } from 'node:util'
 import { hello } from './client.mjs'
 import { demo } from './demo.mjs'
-import { doctor, probe, safeCode } from './diagnostics.mjs'
+import { doctor, probe, safeCode, workspaceHints } from './diagnostics.mjs'
 import { availableFixes } from './guards.mjs'
 import { hostEntry } from './host.mjs'
 import { configSnippet } from './setup.mjs'
@@ -23,7 +23,7 @@ const help = `acp-compat  ${hello.clientInfo.version}   Local ACP v1 bridge
 config  Print a local stdio snippet with absolute paths. No settings are changed.
         --sample uses the offline example. Other MCP flags work here as well.
 mcp     Serve acp_prompt and acp_close over stdio. Configure only trusted agents.
-        --cwd DIR       Fixed workspace (default: current directory)
+        --cwd DIR       Existing workspace directory (default: current directory)
         --permission    deny (default) or ask for one file read via an MCP form
         --pass-env KEY  Forward an additional named variable (repeatable)
         --timeout-ms N  Total time per turn, 100..600000 (default 60000)
@@ -83,7 +83,7 @@ function parse() {
   if (!Number.isInteger(timeout) || timeout < 100 || timeout > (mcp ? 600000 : 120000)) usage()
   const idle = Number(values['idle-ms'] ?? 600000)
   if (!Number.isInteger(idle) || idle < 100 || idle > 3600000 ||
-    values.cwd === '' || !['deny', 'ask'].includes(values.permission ?? 'deny') ||
+    !['deny', 'ask'].includes(values.permission ?? 'deny') ||
     values['pass-env']?.some(key => !/^[a-zA-Z_][a-zA-Z_0-9]*$/.test(key))) usage()
   const fixes = values.fix?.split(',') ?? []
   if (fixes.some(name => !availableFixes.includes(name)) ||
@@ -127,7 +127,13 @@ async function main() {
 
 main().catch(error => {
   const code = safeCode(error)
-  process.exitCode = code === 'USAGE' ? 2 : 1
-  if (json) console.log(JSON.stringify({ ok: false, error: code }))
-  else console.error('acp-compat · ' + code + (code === 'USAGE' ? '  (see --help)' : ''))
+  const workspaceError = Object.hasOwn(workspaceHints, code)
+  process.exitCode = code === 'USAGE' || workspaceError ? 2 : 1
+  if (json) return console.log(JSON.stringify({ ok: false, error: code }))
+  console.error('acp-compat · ' + code + (code === 'USAGE' ? '  (see --help)' : ''))
+  if (workspaceError) console.error(workspaceHints[code])
+  if (code === 'AGENT_NOT_FOUND' && flags.includes('config')) {
+    console.error('Check the agent executable. For the offline example, replace "-- PROGRAM acp" with "--sample".')
+    console.error('找不到 Agent。请检查程序是否已安装，或把 -- 及其后面的命令换成 --sample 试用内置样例。')
+  }
 })

@@ -6,7 +6,7 @@
     "zcode": "0.18.4",
     "opencode": "1.19.6"
   },
-  "runtimeSha256": "cdf57b44dbb620a76f769eb519908924bcb3b23d8f9ab37a8f0b489944680f25",
+  "runtimeSha256": "87eabd578fdf69b4ef2e4337bcdfb495d6eb17a490ca65f54c6078ef8e264c5b",
   "models": "loopback fixtures",
   "callerInput": "scripted app-server response or hook, no GUI",
   "runs": [

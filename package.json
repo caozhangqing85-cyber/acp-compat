@@ -1,6 +1,6 @@
 {
   "name": "acp-compat",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Delegate tasks to ACP coding agents from MCP clients or connect directly over ACP stdio",
   "type": "module",

@@ -3,7 +3,7 @@ import { deadline, launch } from './process.mjs'
 
 export const hello = {
   protocolVersion: 1,
-  clientInfo: { name: 'acp-compat', version: '0.3.0' },
+  clientInfo: { name: 'acp-compat', version: '0.3.1' },
   clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false }
 }
 

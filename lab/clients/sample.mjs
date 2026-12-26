@@ -14,7 +14,13 @@ const sample = readFileSync(new URL('../../fixtures/agent.mjs', import.meta.url)
 const fixtureSha256 = createHash('sha256').update(sample).digest('hex')
 
 async function check(caller) {
-  await verify(caller)
+  try {
+    await verify(caller)
+  } catch {
+    console.error('Check ' + caller + ' ' + versions[caller] + ' and its path in lab/clients/README.md.')
+    console.error('请核对客户端版本与路径。只想试用可运行 node bin/acp-compat demo --mcp')
+    throw new Error()
+  }
   return withScratch(async ({ root, cwd, env, signal }) => {
     stage(root)
     writeFileSync(join(directory(join(root, 'fixtures')), 'agent.mjs'), sample, { mode: 0o600, flag: 'wx' })
@@ -36,10 +42,27 @@ async function check(caller) {
   })
 }
 
+const usage = 'node lab/clients/sample.mjs [--caller claude|codex|zcode]'
+
 async function main() {
-  if (process.platform !== 'darwin' || process.arch !== 'arm64') throw new Error()
+  const args = process.argv.slice(2)
+  if (args.length === 1 && args[0] === '--help') {
+    console.log(usage)
+    console.log('macOS on Apple silicon only. Without --caller, checks all three versions.')
+    for (const id of Object.keys(callers)) console.log(id, versions[id])
+    return
+  }
+  if (args.length && (args.length !== 2 || args[0] !== '--caller' || !Object.hasOwn(callers, args[1]))) {
+    process.exitCode = 2
+    console.error('USAGE  ' + usage)
+    return
+  }
+  if (process.platform !== 'darwin' || process.arch !== 'arm64') {
+    console.error('This check needs macOS on Apple silicon. Try node bin/acp-compat demo --mcp')
+    throw new Error()
+  }
+  const clients = args.length ? [args[1]] : Object.keys(callers)
   const runs = []
-  const clients = Object.keys(callers)
   for (const id of clients) {
     const row = await check(id)
     runs.push(row)

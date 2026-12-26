@@ -2,7 +2,7 @@
 
 [快速开始](../README.md) · [逐轮数据](packaged-results.json) · [开发进程对照](desktop.md) · [CLI 对照](validation.md)
 
-> 此页记录更名前的 0.2.0 桌面实验。0.3.0 的 MCP 验证见[客户端实测](../lab/clients/README.md)。
+> 此页记录更名前的 0.2.0 桌面实验。当前版本的 MCP 验证见[客户端实测](../lab/clients/README.md)。
 
 2026-12-26 · Orca 1.4.321 · Electron 45.6.1 · macOS 27.3 arm64 · Node.js 23.11.0 · ACP Bridge 0.2.0
 

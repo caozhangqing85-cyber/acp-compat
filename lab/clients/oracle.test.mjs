@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { withScratch } from '../../src/isolation.mjs'
 import { finalText } from './hosts.mjs'
@@ -77,4 +79,22 @@ test('the local caller must select the exact tool and challenge, and return an u
       assert.equal(check.report('reply', 2).ok, false)
     }
   })
+})
+
+test('sample runner documents its limits and rejects unknown selections before starting clients', () => {
+  const script = fileURLToPath(new URL('./sample.mjs', import.meta.url))
+  const run = (...args) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', timeout: 5000 })
+  const help = run('--help')
+  assert.equal(help.status, 0)
+  assert.match(help.stdout, /--caller claude\|codex\|zcode/)
+  assert.match(help.stdout, /macOS/)
+  assert.equal(help.stderr, '')
+  for (const args of [['--caller'], ['--caller', 'constructor'], ['--caller', 'private-value'],
+    ['--caller', 'codex', '--caller', 'claude'], ['--wrong'], ['--help', 'extra']]) {
+    const result = run(...args)
+    assert.equal(result.status, 2)
+    assert.match(result.stderr, /USAGE/)
+    assert.doesNotMatch(result.stderr, /private-value/)
+    assert.equal(result.stdout, '')
+  }
 })

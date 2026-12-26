@@ -2,19 +2,51 @@
 
 [简体中文](README.zh-CN.md) · [MCP guide](docs/mcp.md) · [Architecture](docs/diagrams.md) · [Test results](lab/clients/README.md)
 
-**Call an ACP coding agent from Claude Code, Codex CLI or ZCode CLI.** Ask OpenCode for a second opinion, follow up in the same session, then close it. Your current assistant keeps the main conversation.
+**Call OpenCode or another ACP coding agent from Claude Code, Codex CLI or ZCode CLI.** Ask for a second opinion, follow up in the same session, then close it. Your main conversation stays in your assistant.
 
-The bridge runs locally over stdio. It exposes two MCP tools, `acp_prompt` and `acp_close`. Editors that already speak the Agent Client Protocol can use the ACP relay directly.
+The bridge runs locally over stdio. It exposes two MCP tools, `acp_prompt` and `acp_close`. Editors that speak the Agent Client Protocol can [use ACP directly](#use-acp-directly).
 
 **Node.js 20+** · No runtime dependencies · [MIT](LICENSE)
 
-## Try it offline
+## First run
 
-Download the source ZIP from GitHub or unpack `acp-compat-0.3.0.tgz` from Releases. Open the extracted folder containing `package.json` and run this command. You need no API key, account or install step.
+**Stop after step 3 for a complete offline demo.** You can skip `npm install`, accounts, API keys and other coding assistants.
+
+### 1. Download and extract
+
+On the GitHub project page choose the green **Code → Download ZIP** button. Extract the ZIP. Open `acp-compat-main` and look for `package.json` and `bin` in the same folder.
+
+- For a fixed version, open **Releases → v0.3.1 → Assets**, extract `acp-compat-0.3.1.tgz` and open `package`.
+- If you cloned with Git, open `acp-compat`.
+
+### 2. Open a terminal in that folder
+
+- **macOS** Open Terminal, type `cd` followed by a space, drag the folder into the window and press Return.
+- **Windows** Right-click inside the folder and choose **Open in Terminal**. On **Linux**, look for **Open Terminal Here** in your file manager.
+
+If you already have a terminal in the parent of the extracted ZIP folder, run `cd acp-compat-main`. Skip this command if you are inside it already.
+
+Copy each line below into the terminal and press Enter.
+
+```sh
+node -v
+```
+
+Look for `v20` or a higher major version. If Node is missing or older, [install the Node.js LTS release](https://nodejs.org/en/download), reopen your terminal and return to this folder.
+
+```sh
+node bin/acp-compat --version
+```
+
+This release prints `0.3.1`. If you see `Cannot find module`, check that you extracted the archive and opened the folder containing `bin`.
+
+### 3. Run the offline demo
 
 ```sh
 node bin/acp-compat demo --mcp
 ```
+
+Compare your output with these four lines.
 
 ```text
 MCP offline demo passed
@@ -23,38 +55,44 @@ MCP offline demo passed
 3  acp_close    Closed         → old handle rejected
 ```
 
-The demo starts the real MCP server with a tiny bundled agent. It checks that the second call remembers the first and the closed handle stops working.
+The demo starts a real MCP server and a bundled sample agent. The second turn recalls `blue`. The final rejection confirms the closed session can no longer be used. Your client settings stay untouched.
 
-## Connect your assistant
+## 4. Connect one assistant
 
-Generate a snippet for **one** client. The sample agent recognizes `Remember blue` and `Recall`.
+Check the client you use. The temporary startup blocks use a macOS or Linux shell. Paste each whole block into the same terminal and keep the temporary file paths. On Windows, [print the settings](docs/mcp.md#preview-a-configuration) and use your client’s manual configuration steps. The assistant can use a paid model account.
 
-```sh
-node bin/acp-compat config --client claude --sample
-node bin/acp-compat config --client codex --sample
-node bin/acp-compat config --client zcode --sample
-```
+| Client | Check first | Next step |
+| --- | --- | --- |
+| Claude Code | `claude --version` | [Start with a temporary JSON file](docs/mcp.md#claude-code) |
+| Codex CLI | `codex --version` | [List servers and try a separate profile](docs/mcp.md#codex-cli) |
+| ZCode CLI | `zcode --version` | [Check the CLI or use the macOS bundle](docs/mcp.md#zcode-cli) |
 
-| Client | Where to use the snippet |
-| --- | --- |
-| Claude Code | Pass the JSON file with `--strict-mcp-config --mcp-config` or merge `mcpServers.acp_compat` into a trusted project's `.mcp.json`. |
-| Codex CLI | Add the TOML table `[mcp_servers.acp_compat]` to the selected profile's `config.toml`. |
-| ZCode CLI | Merge `mcp.servers.acp_compat` into `~/.zcode/cli/config.json`. Check that `features.mcp` is enabled if you disabled it. |
+If you see `command not found`, check the installation and command search path in the guide. A desktop app may not install a terminal command. `config` only prints settings. Keep the absolute paths private and regenerate after moving the files or changing Node versions.
 
-`config` **prints only**. It includes absolute paths on your machine. Keep the snippet private, preserve your other entries and restart the chosen client after editing. The client may still use its own model account when you ask it to call the sample.
+**After setup, paste this into your assistant's chat.** For a single-client check without signing in, see the [local test option](docs/mcp.md#check-one-client-offline).
 
-Try this in that client.
+> Use the acp_compat tools. Call acp_prompt with prompt set to Remember blue. Pass the returned session to acp_prompt with prompt set to Recall. Call acp_close with that same session. Show the three tool results.
 
-> Call acp_prompt with "Remember blue". Reuse its session to ask "Recall". Close it with acp_close and report the recalled word.
+Look for `Saved`, `blue` and `closed: true` in the tool history. In Codex, `mcp list` can show `Status enabled` alongside `Auth Unsupported`. This local process needs no OAuth login. The Auth field alone cannot tell you whether a tool call will succeed. Verify the three tool calls after listing the configuration.
 
-When you are ready to connect an installed, configured OpenCode, choose a trusted workspace. Replace `./example-project` with its path. Use `claude` or `zcode` in place of `codex` for the other clients.
+## 5. Switch to OpenCode
+
+[Set up OpenCode and its model](https://opencode.ai/docs/acp/) first. The following example uses Codex on macOS or Linux. Stay in the acp-compat folder.
 
 ```sh
 node bin/acp-compat doctor --json -- opencode acp
-node bin/acp-compat config --client codex --cwd ./example-project -- opencode acp
 ```
 
-Review the resulting entry and replace the sample. The agent uses its own provider and may incur charges. **The bridge is not a sandbox.** By default it declines permissions requested through ACP. Tools already authorized by the agent can still run. See the [permission and isolation guide](docs/mcp.md) before pointing it at real files.
+`"agentFound":true` means the executable was found. The check leaves the model and login untested. If it says `false`, check `opencode --version`. Next, create a practice folder before generating the configuration. If `example-project` exists, check that it is empty and safe to use.
+
+```sh
+mkdir -p "./example-project"
+node bin/acp-compat config --client codex --cwd "./example-project" -- opencode acp
+```
+
+Substitute `claude` or `zcode` for `codex` as needed. `--cwd` takes an existing directory. Keep quotes around paths with spaces. If you get `CWD_MISSING`, check that the folder was created.
+
+[Replace the sample entry](docs/mcp.md#switch-from-the-sample-to-a-trusted-agent), restart that client and ask it to send a simple question to OpenCode via `acp_prompt`. OpenCode can use its own paid model. **A working directory does not confine file access.** Choose a trusted agent and limit its permissions at the source.
 
 ## How it fits together
 

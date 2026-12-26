@@ -1,4 +1,5 @@
 node_modules/
+/example-project/
 .DS_Store
 *.log
 *.ndjson

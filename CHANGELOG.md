@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 · 2026-12-26
+
+- Walk through downloading, opening a terminal, checking Node.js and verifying the offline demo in [English](README.md) and [简体中文](README.zh-CN.md).
+- Explain temporary client setups, missing CLI commands and how to verify Codex tools when the Auth column reads `Unsupported`. See [setup](docs/mcp.md) and [中文接入指南](docs/mcp.zh-CN.md).
+- Report missing, non-directory and inaccessible workspaces separately for `config` and `mcp`. These errors keep exit code 2 and omit local paths.
+- Run the optional macOS sample check for a single installed client with `node lab/clients/sample.mjs --caller codex`, `claude` or `zcode`.
+
 ## 0.3.0 · 2026-12-26
 
 First public release under the name **acp-compat**.

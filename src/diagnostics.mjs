@@ -79,7 +79,14 @@ export async function probe(command, { session = false, profile = undefined, loo
   })
 }
 
+export const workspaceHints = {
+  CWD_MISSING: 'The --cwd folder does not exist. Create it first or choose an existing folder.\n工作目录不存在。请先创建文件夹，或将 --cwd 指向已有目录。',
+  CWD_NOT_DIRECTORY: 'Use a directory for --cwd. Check each part of the path.\n请将 --cwd 指向文件夹，检查路径中是否有普通文件。',
+  CWD_UNAVAILABLE: 'Cannot access --cwd. Check permissions and symbolic links.\n无法访问工作目录，请检查权限和符号链接。'
+}
+
 const codes = new Set([
+  ...Object.keys(workspaceHints),
   'USAGE', 'HOST_COMMAND', 'UNKNOWN_VERSION', 'CATALOG_UNAVAILABLE', 'CONFIG_INVALID',
   'SANDBOX_UNAVAILABLE', 'AGENT_NOT_FOUND', 'UNSUPPORTED_PROTOCOL', 'INVALID_SESSION', 'UNTESTED_AGENT',
   'AGENT_EXIT', 'SPAWN_FAILED', 'TIMEOUT', 'RPC_ERROR', 'OUTPUT_LIMIT', 'COMMAND_FAILED',

@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { isAbsolute, join } from 'node:path'
 import { capture } from '../../src/process.mjs'
 import { restricted, withScratch } from '../../src/isolation.mjs'
@@ -14,10 +14,12 @@ function location(key, fallback) {
 }
 
 const resources = location('ZCODE_RESOURCES', '/Applications/ZCode.app/Contents/Resources')
+// ZCode can run with the same Node that launched this lab, even without a second app installed.
+const bundledNode = '/Applications/ChatGPT.app/Contents/Resources/node'
 const programs = {
   claude: [location('CLAUDE', '/opt/homebrew/bin/claude')],
   codex: [location('CODEX', '/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex')],
-  zcode: [location('ZCODE_NODE', '/Applications/ChatGPT.app/Contents/Resources/node'), join(resources, 'glm', 'zcode.cjs')],
+  zcode: [location('ZCODE_NODE', existsSync(bundledNode) ? bundledNode : process.execPath), join(resources, 'glm', 'zcode.cjs')],
   opencode: [location('OPENCODE', '/opt/homebrew/bin/opencode')]
 }
 export const opencode = programs.opencode[0]

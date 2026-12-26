@@ -22,10 +22,10 @@ Select `claude`, `codex` or `zcode` with `--caller`. Set these environment varia
 | `ACP_LAB_CLAUDE` | Claude Code 2.1.347 |
 | `ACP_LAB_CODEX` | Codex CLI 0.180.0-alpha.5.1 |
 | `ACP_LAB_ZCODE_RESOURCES` | ZCode 4.2.1 bundle resources with `glm/zcode.cjs` 0.18.4 and `config/provider/zcode-builtin.json` |
-| `ACP_LAB_ZCODE_NODE` | Node runtime for that script, tested with 24.24.0 |
+| `ACP_LAB_ZCODE_NODE` | Node runtime for that script, tested with 24.24.0. Defaults to the ChatGPT bundle runtime when present, otherwise uses the Node running the lab. |
 | `ACP_LAB_OPENCODE` | OpenCode 1.19.6 |
 
-`sample.mjs` needs only the three clients. It generates each `--sample` snippet and checks the literal README exchange, a successful close and a refusal of the expired handle. The sample has its own `fixtureSha256` digest and makes zero downstream model requests.
+Run `node lab/clients/sample.mjs --caller codex` for just Codex CLI, or replace `codex` with `claude` or `zcode`. Only the selected client needs to be installed at the pinned version and path. `--help` lists the versions. The plain `sample.mjs` command checks all three clients. It generates each `--sample` snippet and checks the literal README exchange, a successful close and a refusal of the expired handle. The sample has its own `fixtureSha256` digest and makes zero downstream model requests.
 
 The OpenCode cases run the public `config --client` command with a fixed work directory and an isolated OpenCode endpoint. The runner merges that snippet with a temporary model, environment and tool permissions inside the disposable profile. ZCode CLI is tested with its default MCP feature setting.
 

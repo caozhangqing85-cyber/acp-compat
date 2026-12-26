@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdir, readdir, realpath } from 'node:fs/promises'
+import { mkdir, readdir, realpath, symlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import test from 'node:test'
 import { cli, fixture } from '../src/demo.mjs'
@@ -72,7 +72,7 @@ test('bad client, command and privilege flags fail before any configuration is p
     for (const args of [['--sample'], ['--client', 'unknown', '--sample'], ['--client', 'claude'],
       ['--client', 'claude', '--sample', '--', process.execPath], ['--client', 'claude', '--', 'nonexistent-example'],
       ...[['--permission', 'allow'], ['--timeout-ms', '99'], ['--idle-ms', '3600001'], ['--fix', 'control'],
-        ['--pass-env', 'ANY=thing'], ['--pass-env', '*'], ['--cwd', 'missing']]
+        ['--pass-env', 'ANY=thing'], ['--pass-env', '*']]
         .map(pair => ['--client', 'zcode', '--sample', ...pair])]) {
       const output = run(opts, 'config', ...args)
       assert.notEqual(output.status, 0)
@@ -80,6 +80,56 @@ test('bad client, command and privilege flags fail before any configuration is p
       assert.match(output.stderr, /USAGE|AGENT_NOT_FOUND/)
     }
     assert.deepEqual(await readdir(opts.cwd), [])
+  }))
+
+test('config and the server distinguish bad workspaces without printing paths or starting an agent', () =>
+  withScratch(async opts => {
+    const file = join(opts.cwd, 'PRIVATE_SENTINEL.txt')
+    await writeFile(file, 'PRIVATE_CONTENT')
+    const missing = join(opts.cwd, 'PRIVATE_SENTINEL missing 中文')
+    const cases = [
+      [missing, 'CWD_MISSING', 'does not exist', '不存在'],
+      ['', 'CWD_MISSING', 'does not exist', '不存在'],
+      [file, 'CWD_NOT_DIRECTORY', 'directory', '文件夹'],
+      [join(file, 'child'), 'CWD_NOT_DIRECTORY', 'directory', '文件夹']
+    ]
+    if (process.platform !== 'win32') {
+      const loop = join(opts.cwd, 'PRIVATE_SENTINEL-loop')
+      await symlink(loop, loop)
+      cases.push([loop, 'CWD_UNAVAILABLE', 'access', '访问'])
+    }
+    const marker = join(opts.cwd, 'unexpected')
+    const cmd = ['--', process.execPath, '-e', 'require("node:fs").writeFileSync(' + JSON.stringify(marker) + ', "x")']
+    for (const [cwd, code, english, chinese] of cases) {
+      for (const args of [
+        ['config', '--client', 'codex', '--cwd', cwd, '--sample'],
+        ['config', '--client', 'claude', '--cwd', cwd, ...cmd],
+        ['mcp', '--cwd', cwd, ...cmd]
+      ]) {
+        const result = run(opts, ...args)
+        assert.equal(result.status, 2, code)
+        assert.equal(result.stdout, '')
+        assert.ok(result.stderr.includes(code), result.stderr)
+        assert.ok(result.stderr.includes('--cwd'))
+        assert.ok(result.stderr.includes(english))
+        assert.ok(result.stderr.includes(chinese))
+        assert.doesNotMatch(result.stderr, /PRIVATE_|USAGE|Error:|unexpected/)
+        assert.ok(!result.stderr.includes(opts.root))
+      }
+    }
+    const names = await readdir(opts.cwd)
+    assert.ok(!names.includes('unexpected'))
+    assert.ok(!names.some(name => name.includes('missing')))
+  }))
+
+test('a missing agent tells new users what they can try offline without echoing arguments', () =>
+  withScratch(async opts => {
+    const output = run(opts, 'config', '--client', 'zcode', '--', 'PRIVATE_SENTINEL', 'PRIVATE_VALUE')
+    assert.equal(output.status, 1)
+    assert.equal(output.stdout, '')
+    assert.match(output.stderr, /AGENT_NOT_FOUND/)
+    assert.match(output.stderr, /--sample/)
+    assert.doesNotMatch(output.stderr, /PRIVATE_/)
   }))
 
 test('installed entry point exercises both MCP tools offline', () => withScratch(async opts => {

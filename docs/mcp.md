@@ -1,56 +1,176 @@
 # MCP setup and recovery
 
-[English quick start](../README.md) · [中文快速开始](../README.zh-CN.md) · [Request diagrams](diagrams.md)
-
-## 接入前先看权限
-
-`config` 只向终端输出配置。`mcp` 由宿主启动，按需运行指定的 Agent。真实接入会使用这个程序能访问的本机配置、凭据、文件和网络。`--cwd` 固定工作目录，无法阻止 Agent 访问其他位置。请使用可信程序，先准备独立目录和受限的 Agent 配置。不要将生成的绝对路径、配置文件、会话编号、模型请求或终端日志提交到仓库。
-
-有两层授权。宿主决定能否调用 `acp_prompt`，Agent 再按自身策略决定是否请求 ACP 审批。建议让 Agent 对工具操作默认询问或拒绝。桥接器只处理它收到的请求。默认拒绝，`--permission ask` 也只接受对单个已核验工作区文件的单次读取。表单会展示相对路径，同意后文件内容可能发送给 Agent 的模型。需要允许写入、命令执行或复杂审批时，请使用提供这些审批界面的原生 ACP 客户端。
-
-遇到断流、超时或停止，先核对文件和已有操作。新建会话时省略 `session`，只交代还需要做的事。旧句柄不能跨客户端重启使用。移除当前客户端的 `acp_compat` 条目并重启这个客户端，即可撤销接入。用临时配置启动时，关闭该次进程即可。
+[Quick start](../README.md) · [中文接入指南](mcp.zh-CN.md) · [Request diagrams](diagrams.md)
 
 ## Choose a client
 
-Run commands from the extracted package or source root. Use a separate client profile for a first test. A client can contact its usual provider even when the delegated agent is the offline sample. For a completely offline demonstration use `node bin/acp-compat demo --mcp`.
+First run `node bin/acp-compat demo --mcp` from the extracted project. Look for `MCP offline demo passed`. Then choose [Claude Code](#claude-code), [Codex CLI](#codex-cli) or [ZCode CLI](#zcode-cli).
 
-The generator resolves Node, the launcher, the selected program and the workspace to absolute paths. Keep that directory in place. Regenerate the snippet after moving the package, changing Node versions or choosing a different workspace. Review startup arguments because they are printed verbatim. Never put secrets in arguments.
+These temporary configurations use a macOS or Linux shell. Stay in the project root and use one terminal throughout. Copy a whole block, including the `&&` operators. On Windows, use the client documentation for configuration locations and syntax. The profile commands below are not PowerShell commands.
+
+- `config` prints settings. The `>` in each example writes them to a new file in a temporary directory. Redirecting into an existing file will overwrite it. Never share generated paths or put secrets in arguments. Regenerate after moving the files or changing Node.js or the workspace.
+- A sample agent works offline. Your assistant may still use a paid model. A separate profile is useful for testing and does not provide a system sandbox. For a check without signing in, see [Check one client offline](#check-one-client-offline).
+- If you see `command not found`, reopen your terminal, return to the project folder and check the search path with e.g. `command -v codex`. If it prints nothing, follow the relevant CLI installation guide or use the full path of a trusted executable. A desktop installation may be missing a terminal command.
+
+### Preview a configuration
+
+For manual setup, run one of the following commands. The sample will use the current working directory. Skip ahead for a temporary trial with a dedicated empty workspace.
+
+| Client | Print sample configuration |
+| --- | --- |
+| Claude Code | `node bin/acp-compat config --client claude --sample` |
+| Codex CLI | `node bin/acp-compat config --client codex --sample` |
+| ZCode CLI | `node bin/acp-compat config --client zcode --sample` |
 
 ### Claude Code
 
-Use a fresh JSON file in a temporary directory for a one-session test on macOS or Linux.
+1. [Check the CLI installation](https://code.claude.com/docs/en/setup) and look for a version number.
 
 ```sh
-profile=$(mktemp -d)
-node bin/acp-compat config --client claude --sample > "$profile/mcp.json"
-claude --strict-mcp-config --mcp-config "$profile/mcp.json"
+claude --version
 ```
 
-This limits the MCP server list for that invocation. Claude Code's own authentication and other preferences still apply. For project use, merge just the new entry under `mcpServers` into a trusted `.mcp.json`. Keep machine-local paths out of version control. See [Claude Code MCP configuration](https://code.claude.com/docs/en/mcp).
+2. Start Claude Code with a temporary MCP list. Its usual authentication and other preferences may still apply.
+
+```sh
+claude_demo=$(mktemp -d) &&
+mkdir "$claude_demo/work" &&
+node bin/acp-compat config --client claude --cwd "$claude_demo/work" --sample > "$claude_demo/mcp.json" &&
+(cd "$claude_demo/work" && claude --strict-mcp-config --mcp-config "$claude_demo/mcp.json")
+```
+
+3. Enter `/mcp` in Claude Code, look for `acp_compat`, then [verify the calls](#verify-the-calls). Review tool approvals before accepting. Quit this session to end the trial.
+
+For ongoing use, [print the settings](#preview-a-configuration), back up the trusted project's `.mcp.json` and merge only `acp_compat` under `mcpServers`. Use the complete JSON for a new file. Keep local paths out of version control. See [Claude Code MCP settings](https://code.claude.com/docs/en/mcp).
 
 ### Codex CLI
 
-Try a new `CODEX_HOME` for a configuration check. A fresh profile will not contain your usual login or model preferences.
+1. [Check the CLI installation](https://developers.openai.com/codex/cli/) and look for a version number.
 
 ```sh
-profile=$(mktemp -d)
-node bin/acp-compat config --client codex --sample > "$profile/config.toml"
-CODEX_HOME="$profile" codex mcp list
+codex --version
 ```
 
-For an existing profile add a single `[mcp_servers.acp_compat]` table to its `config.toml`. Replace an older table with the same name. Do not overwrite the file. The generated entry limits discovery to the two advertised tools. Your host still controls approval. See [Codex MCP configuration](https://developers.openai.com/codex/mcp/).
+On a Mac with just the desktop app, try the following if the command is missing. It checks one known bundle location and updates PATH for the current terminal only if the executable exists. Install the standalone CLI if this still fails.
+
+```sh
+codex_dir="/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS"
+test -x "$codex_dir/codex" && export PATH="$codex_dir:$PATH"
+codex --version
+```
+
+2. Create a temporary `CODEX_HOME` and list the servers. This creates a separate folder named `acp-compat-codex.*` in your home directory. Codex restricts helper binaries in the system temporary directory. Your regular configuration stays in place.
+
+```sh
+codex_demo=$(mktemp -d "$HOME/acp-compat-codex.XXXXXXXX") &&
+mkdir "$codex_demo/work" &&
+node bin/acp-compat config --client codex --cwd "$codex_demo/work" --sample > "$codex_demo/config.toml" &&
+(cd "$codex_demo/work" && CODEX_HOME="$codex_demo" codex mcp list)
+```
+
+| What you see | What to do |
+| --- | --- |
+| `acp_compat` with `Status enabled` | Codex found an enabled configuration. Check the tools next. |
+| `Auth Unsupported` | This local stdio server requires no OAuth login. This field alone cannot establish whether the tools work. |
+| No `acp_compat` row | Check that generation succeeded and that you used the same `CODEX_HOME`. Keep the listing private. |
+
+3. Start Codex from the same terminal. If you changed terminals, repeat step 2. A fresh profile can prompt for sign-in. Avoid copying credentials. You can quit and use the offline check below.
+
+```sh
+test -n "$codex_demo" && test -f "$codex_demo/config.toml" &&
+(cd "$codex_demo/work" && CODEX_HOME="$codex_demo" codex)
+```
+
+4. In Codex, use `/mcp` to look for `acp_prompt` and `acp_close`. Then [verify the calls](#verify-the-calls). Quit this instance to end the trial. Running `codex` on its own uses your regular profile. [Locate and clean up the trial folder](#undo-setup) when done.
+
+For ongoing use, [print the settings](#preview-a-configuration), back up the selected `config.toml` (normally `~/.codex/config.toml`). Append the complete `[mcp_servers.acp_compat]` table or replace that one table if present. Other clients sharing this file may pick up the change. See [Codex MCP settings](https://developers.openai.com/codex/mcp/).
 
 ### ZCode CLI
 
+1. Check the standalone command.
+
 ```sh
-node bin/acp-compat config --client zcode --sample
+zcode --version
 ```
 
-Merge the server entry under `mcp.servers` in `~/.zcode/cli/config.json`. The snippet selects the legacy handshake for the tested CLI. If `features.mcp` is explicitly disabled, enable it in the chosen profile to expose tools. The bundled CLI and the desktop settings UI can use different configuration shapes. See the [ZCode CLI configuration guide](https://github.com/zai-org/ZCode/blob/main/apps/zcode-cli/docs/usage/03-config.md) and [desktop MCP documentation](https://zcode.z.ai/cn/docs/mcp-services).
+If it is missing on macOS, check for the script in the tested desktop bundle.
+
+```sh
+test -f "/Applications/ZCode.app/Contents/Resources/glm/zcode.cjs" && echo "ZCode CLI found"
+```
+
+If you see `ZCode CLI found` but have no `zcode` command, use the [single-client check](#check-one-client-offline). The tested bundle supports this check but lacks the interactive terminal component. If neither is available, see the [ZCode project](https://github.com/zai-org/ZCode). The [desktop UI](https://zcode.z.ai/cn/docs/mcp-services) can use different settings from the CLI.
+
+2. With a standalone interactive `zcode` command, try a separate home and empty workspace. You may need to configure a model in that home.
+
+```sh
+zcode_demo=$(mktemp -d) &&
+mkdir -p "$zcode_demo/.zcode/cli" "$zcode_demo/work" &&
+node bin/acp-compat config --client zcode --cwd "$zcode_demo/work" --sample > "$zcode_demo/.zcode/cli/config.json" &&
+(cd "$zcode_demo/work" && HOME="$zcode_demo" ZCODE_DATA_BASE_DIR="$zcode_demo" zcode --cwd "$zcode_demo/work")
+```
+
+3. [Verify the calls](#verify-the-calls) in the chat. Tool names may have a `mcp__acp_compat__` prefix. Quit this instance to end the trial. For a non-interactive build, use the check below.
+
+For ongoing use, [print the settings](#preview-a-configuration), back up `~/.zcode/cli/config.json` and merge `acp_compat` under `mcp.servers`. Keep the generated `protocolVersion`. If `features.mcp` is explicitly disabled, enable it in the selected profile. See the [CLI configuration](https://github.com/zai-org/ZCode/blob/main/apps/zcode-cli/docs/usage/03-config.md) and [MCP reference](https://github.com/zai-org/ZCode/blob/main/apps/zcode-cli/docs/usage/07-mcp.md).
+
+### Verify the calls
+
+Paste this into the **chat** of the assistant you just started.
+
+> Use the acp_compat tools. Call acp_prompt with prompt set to Remember blue. Pass the returned session to acp_prompt with prompt set to Recall. Call acp_close with that same session. Show the three tool results.
+
+Expand the tool history. Check the first `text` is `Saved` with a session handle, the second `text` is `blue` for that same handle, and the close result has `closed` set to `true`. A chat reply containing the word alone cannot confirm this.
+
+### Check one client offline
+
+Optional, for Apple silicon Macs with `sandbox-exec` and a matching CLI build. A local scripted model drives the installed client in a temporary profile. No hosted model, OpenCode or second client is needed. These specific versions apply only to this test.
+
+```sh
+node lab/clients/sample.mjs --help
+```
+
+The defaults use `/opt/homebrew/bin/claude`, the Codex CLI bundled with ChatGPT, and the script in `/Applications/ZCode.app`. The ZCode check prefers the Node runtime in ChatGPT and falls back to the Node that starts the lab. For a ZCode-only setup use Node.js 24. Node 23.11 failed to initialize this CLI build. See the commands below the table for path overrides.
+
+Pick one row. Look for `sample PASS` and `"ok": true`. The test also checks that reuse of the closed session fails.
+
+| Installed client | Run |
+| --- | --- |
+| Claude Code 2.1.347 | `node lab/clients/sample.mjs --caller claude` |
+| Codex CLI 0.180.0-alpha.5.1 | `node lab/clients/sample.mjs --caller codex` |
+| ZCode 4.2.1 with CLI 0.18.4 | `node lab/clients/sample.mjs --caller zcode` |
+
+If your terminal can already find the corresponding command, select the line for Claude, Codex or the Node.js 24 runtime for ZCode. See [lab paths and limits](../lab/clients/README.md).
+
+```sh
+ACP_LAB_CLAUDE="$(command -v claude)" node lab/clients/sample.mjs --caller claude
+```
+
+```sh
+ACP_LAB_CODEX="$(command -v codex)" node lab/clients/sample.mjs --caller codex
+```
+
+```sh
+ACP_LAB_ZCODE_NODE="$(command -v node)" node lab/clients/sample.mjs --caller zcode
+```
 
 ### Switch from the sample to a trusted agent
 
-Prepare the agent's model and access policy independently. An example OpenCode policy for a **new** test profile is below. It denies other tools and asks before reading. Check your agent version and any project-specific overrides.
+1. [Install OpenCode](https://opencode.ai/docs/) and check its [ACP setup](https://opencode.ai/docs/acp/). Choose a trusted agent and limit its permissions. A working directory cannot confine an agent's access to files, credentials or the network.
+2. Run `node bin/acp-compat doctor --json -- opencode acp` and check for `"agentFound":true`. This only tests executable discovery. `"agentStarted":false` is expected.
+3. Substitute `claude` or `zcode` for `codex` if needed. `mkdir -p` reuses an existing directory. Check it is empty and safe to use, or skip that line and provide an existing trusted path.
+
+```sh
+mkdir -p "./example-project"
+node bin/acp-compat config --client codex --cwd "./example-project" -- opencode acp
+```
+
+4. Merge just the new entry as described for your client. For another temporary test, replace the part from `--cwd` through `--sample` in its startup block with `--cwd "./example-project" -- opencode acp`. Keep the redirection and following commands intact. A temporary home may need its own model setup.
+5. Restart that client. Ask it to use `acp_prompt` to send OpenCode a request for a greeting without reading files or running commands, then close the session with `acp_close`. Inspect the tool history. A real model can incur charges.
+
+### Optional file approval
+
+To test a one-time read, put disposable text in a new `sample.txt` inside the practice folder. An example OpenCode policy for a **new** test profile is below. Check your agent version and any project overrides.
 
 ```json
 {
@@ -61,15 +181,12 @@ Prepare the agent's model and access policy independently. An example OpenCode p
 }
 ```
 
-With an existing work directory, generate a new snippet using your client name. To test a one-time read, put disposable text in a new `sample.txt` there.
+Add `--permission ask` before `-- opencode acp` and regenerate the configuration. Reload it and ask your assistant to use `acp_prompt` to read `sample.txt`. Inspect the requested filename in the host form. A decline or an unavailable form must produce `PERMISSION_DENIED` if the agent requested permission. ZCode CLI 0.18.4 advertised no form support in our test. If a read succeeds without a form, verify the agent's policy. It may have read without asking.
 
-```sh
-node bin/acp-compat config --client claude --cwd ./example-project --permission ask -- opencode acp
-```
+### Undo setup
 
-After merging, ask your assistant to use `acp_prompt` to read `sample.txt`. Inspect the requested filename in the host form. A decline or an unavailable form must produce `PERMISSION_DENIED` if the agent requested permission. If no form appears and a read succeeds, check the agent's own policy first. It may have read without asking.
-
-**Rollback** by closing the test client, or removing only `acp_compat` from an edited profile and restarting that client. No background daemon, global install, service registration or per-user configuration is created by the generator.
+- For a temporary trial, quit that instance. Before retrying or closing the terminal, use `echo "$claude_demo"`, `echo "$codex_demo"` or `echo "$zcode_demo"` to locate the temporary directory. It can contain account information. Check it before removing it locally.
+- For an edited profile, remove just the new `acp_compat` entry or restore its previous value from your backup. Restore `features.mcp` if changed. Restart that client.
 
 ## Tool contract
 
@@ -115,8 +232,13 @@ Use the client's Stop action during a turn. When a cancellation notification rea
 
 ACP alone cannot always distinguish a short answer from a broken model stream. `--fix stream` requires one supported inline OpenAI-compatible SSE provider, as shown in the [stream configuration example](behavior.md#检查模型流). Model requests and authorization headers then pass through a temporary loopback relay. Leave it off for other providers. Do not assume automatic reconnect, replay or continuation of interrupted text.
 
-| Tool error | Next action |
+| Startup or tool error | Next action |
 | --- | --- |
+| `CWD_MISSING` | Create the folder or pass an existing directory to `--cwd`. |
+| `CWD_NOT_DIRECTORY` | A path component is a file. Choose a directory. |
+| `CWD_UNAVAILABLE` | Check directory permissions, mounts and symbolic links. |
+| `AGENT_NOT_FOUND` | Check `opencode --version` or replace `-- opencode acp` with `--sample` for configuration. |
+| `USAGE` | Check the client name and the `--` separator. Choose either `--sample` or an agent command. |
 | `INVALID_ARGUMENTS` | Pass only the documented fields. Omit `session` on the first call. |
 | `SPAWN_FAILED` | Run `doctor --json -- PROGRAM acp` and regenerate the entry using the installed agent. |
 | `SESSION_LIMIT` / `SESSION_BUSY` | Close idle handles or wait for the ongoing turn. |

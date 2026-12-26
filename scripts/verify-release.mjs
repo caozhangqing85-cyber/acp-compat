@@ -2,7 +2,7 @@
 // ordinary development checks, which do not require pinned external CLIs.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { access, constants, readFile, readdir } from 'node:fs/promises'
+import { access, constants, readFile, readdir, stat } from 'node:fs/promises'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { runtimeSha256, version } from '../lab/clients/stage.mjs'
@@ -30,7 +30,8 @@ async function checkLinks(dir) {
         const [local, anchor] = target.split('#')
         const file = local ? relative(root, resolve(root, dirname(path), local)) : path
         assert.ok(!file.startsWith('..'), 'Link outside project in ' + path)
-        await access(join(root, file))
+        // GitHub renders a directory such as ./ as a file URL in standalone Markdown.
+        assert.ok((await stat(join(root, file))).isFile(), 'Expected a file link in ' + path)
         if (anchor) {
           const headings = (await read(file)).split('\n').filter(line => line.startsWith('#'))
           assert.ok(headings.some(line => line.replace(/^#+\s*/, '').toLowerCase().replaceAll(' ', '-') === anchor),

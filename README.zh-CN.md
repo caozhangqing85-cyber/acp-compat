@@ -16,7 +16,7 @@ acp-compat 在本机提供两个 MCP 工具。`acp_prompt` 负责提问和追问
 
 如果已经下载并解压，直接看第 2 步。
 
-1. 在 GitHub 上先[返回仓库文件列表](./)。单独查看中文说明时，文件上方的 **Code** 只会显示 Markdown 源码。
+1. 如果正在 GitHub 上单独阅读这份中文说明，点击页面左上方的仓库名 **acp-compat** 回到文件列表。紧挨着 **Preview** 的 **Code** 只会显示 Markdown 源码。
 2. 在文件列表上方点绿色的 **Code**，选择 **Download ZIP**。
 3. 解压下载的 ZIP，打开 `acp-compat-main`，找到同时包含 `package.json` 和 `bin` 的那一层。
 

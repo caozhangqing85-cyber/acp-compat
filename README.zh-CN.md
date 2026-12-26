@@ -14,7 +14,11 @@ acp-compat 在本机提供两个 MCP 工具。`acp_prompt` 负责提问和追问
 
 ### 1. 下载并解压
 
-在 GitHub 项目主页点绿色的 **Code → Download ZIP**，下载完成后解压。打开 `acp-compat-main`，找到能同时看到 `package.json` 和 `bin` 的那一层。
+如果已经下载并解压，直接看第 2 步。
+
+1. 在 GitHub 上先[返回仓库文件列表](./)。单独查看中文说明时，文件上方的 **Code** 只会显示 Markdown 源码。
+2. 在文件列表上方点绿色的 **Code**，选择 **Download ZIP**。
+3. 解压下载的 ZIP，打开 `acp-compat-main`，找到同时包含 `package.json` 和 `bin` 的那一层。
 
 - 想用固定版本，可以从 **Releases → v0.3.1 → Assets** 下载 `acp-compat-0.3.1.tgz`，解压后打开 `package`。
 - 已经用 Git 克隆的读者，直接打开 `acp-compat`。

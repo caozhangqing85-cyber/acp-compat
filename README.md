@@ -14,7 +14,11 @@ The bridge runs locally over stdio. It exposes two MCP tools, `acp_prompt` and `
 
 ### 1. Download and extract
 
-On the GitHub project page choose the green **Code → Download ZIP** button. Extract the ZIP. Open `acp-compat-main` and look for `package.json` and `bin` in the same folder.
+Already extracted the files? Go to step 2.
+
+1. On GitHub, open the [repository file list](./). The **Code** tab above an individual README displays the Markdown source.
+2. Click the green **Code** button above the file list and choose **Download ZIP**.
+3. Extract the ZIP. Open `acp-compat-main` and look for `package.json` and `bin` in the same folder.
 
 - For a fixed version, open **Releases → v0.3.1 → Assets**, extract `acp-compat-0.3.1.tgz` and open `package`.
 - If you cloned with Git, open `acp-compat`.

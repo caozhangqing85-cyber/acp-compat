@@ -1,10 +1,36 @@
+import { statSync } from 'node:fs'
 import { access, constants, mkdir, mkdtemp, realpath, rm, stat } from 'node:fs/promises'
-import { delimiter, dirname, join, resolve } from 'node:path'
+import { delimiter, dirname, join, resolve, win32 } from 'node:path'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 
+// Windows commonly exports Path rather than PATH. Resolve exactly the native
+// binary we can spawn, without a shell or an implicit current-directory search.
+export function windowsExecutable(name, env = process.env, cwd = process.cwd(), inspect = statSync) {
+  if (!name || /[\x00-\x1f"]|[. ]$/.test(name) || name.replace(/^[a-z]:[\\/]/i, '').includes(':')) return
+  const ext = win32.extname(name)
+  if (ext && ext.toLowerCase() !== '.exe') return
+  const binary = ext ? name : name + '.exe'
+  let dirs
+  if (/[\\/]/.test(name)) dirs = [win32.resolve(cwd)]
+  else {
+    const key = Object.keys(env).sort().find(key => key.toUpperCase() === 'PATH')
+    if (!key) return
+    dirs = (env[key] ?? '').split(';').filter(Boolean)
+  }
+  for (const dir of dirs) {
+    const folder = dir.replace(/^"(.+)"$/, '$1')
+    if (!win32.isAbsolute(folder)) continue
+    const file = win32.resolve(folder, binary)
+    try {
+      if (inspect(file, { throwIfNoEntry: false })?.isFile()) return file
+    } catch { /* Ignore inaccessible PATH entries. */ }
+  }
+}
+
 export async function executable(name) {
   if (!name) return
+  if (process.platform === 'win32') return windowsExecutable(name)
   const dirs = name.includes('/') ? ['.'] : (process.env.PATH || '').split(delimiter).filter(Boolean)
   for (const dir of dirs) {
     const file = resolve(dir, name)
@@ -24,12 +50,21 @@ export async function sandboxAvailable() {
 // Only diagnostic jobs use this environment. Real relay invocations inherit the caller's env.
 export function isolatedEnv(root) {
   const env = {
-    HOME: root, TMPDIR: root, XDG_DATA_HOME: join(root, 'data'), XDG_CONFIG_HOME: join(root, 'config'),
+    HOME: root, TMPDIR: root, TMP: root, TEMP: root,
+    XDG_DATA_HOME: join(root, 'data'), XDG_CONFIG_HOME: join(root, 'config'),
     XDG_CACHE_HOME: join(root, 'cache'), XDG_STATE_HOME: join(root, 'state'),
     PATH: '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin',
     LANG: 'en_US.UTF-8', LC_ALL: 'en_US.UTF-8', NO_PROXY: '127.0.0.1,localhost',
     DO_NOT_TRACK: '1', KILO_TELEMETRY_LEVEL: 'off', KILO_AUTH_CONTENT: '{}', NIKCLI_SKIP_PLUGIN_INSTALL: '1',
     GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null'
+  }
+  if (process.platform === 'win32') {
+    const system = process.env.SystemRoot || 'C:\\Windows'
+    Object.assign(env, {
+      USERPROFILE: root, APPDATA: join(root, 'roaming'), LOCALAPPDATA: join(root, 'local'),
+      SystemRoot: system, PATH: [dirname(process.execPath), join(system, 'System32'), system].join(';'),
+      PATHEXT: '.EXE', GIT_CONFIG_GLOBAL: 'NUL'
+    })
   }
   for (const prefix of ['OPENCODE', 'NIKCLI', 'KILO']) {
     env[prefix + '_TEST_HOME'] = root
@@ -43,7 +78,7 @@ export function isolatedEnv(root) {
 
 export async function withScratch(job) {
   const parent = process.platform === 'darwin' ? '/private/tmp' : tmpdir()
-  const root = await mkdtemp(join(parent, 'acp-compat-'))
+  const root = await mkdtemp(join(await realpath(parent), 'acp-compat-'))
   const controller = new AbortController()
   const signals = ['SIGINT', 'SIGTERM', 'SIGHUP']
   const stop = () => controller.abort()
@@ -51,7 +86,12 @@ export async function withScratch(job) {
   try {
     const cwd = join(root, 'work')
     await mkdir(cwd, { mode: 0o700 })
-    const result = await job({ root, cwd, env: isolatedEnv(root), signal: controller.signal })
+    const env = isolatedEnv(root)
+    if (process.platform === 'win32') {
+      await mkdir(env.APPDATA)
+      await mkdir(env.LOCALAPPDATA)
+    }
+    const result = await job({ root, cwd, env, signal: controller.signal })
     if (controller.signal.aborted) throw new Error('INTERRUPTED')
     return result
   } finally {

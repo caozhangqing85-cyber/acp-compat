@@ -18,6 +18,7 @@ function observe({ method, params }) {
     legacy = params?.protocolVersion
     offer = params?.capabilities?.elicitation
   }
+  if (method === 'notifications/cancelled') appendFileSync(file, '{"cancelled":true}\n', { mode: 0o600 })
   if (method !== 'tools/call' || params?.name !== 'acp_prompt') return
   const meta = params._meta ?? {}
   const version = meta[prefix + 'protocolVersion'] ?? legacy

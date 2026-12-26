@@ -20,8 +20,10 @@ acp-compat 在本机提供两个 MCP 工具。`acp_prompt` 负责提问和追问
 2. 在文件列表上方点绿色的 **Code**，选择 **Download ZIP**。
 3. 解压下载的 ZIP，打开 `acp-compat-main`，找到同时包含 `package.json` 和 `bin` 的那一层。
 
-- 想用固定版本，可以从 **Releases → v0.3.1 → Assets** 下载 `acp-compat-0.3.1.tgz`，解压后打开 `package`。
+- 想用固定版本，可以从 **Releases → v0.4.0 → Assets** 下载 `acp-compat-0.4.0.tgz`，解压后打开 `package`。
 - 已经用 Git 克隆的读者，直接打开 `acp-compat`。
+
+**已安装 Node.js 20 或更新版本？** Mac 用户可直接双击 `check.command`，Windows 用户双击 `check.cmd`。两者只运行第 3 步的离线自检。若系统限制打开脚本，保留系统保护，按下面的终端步骤操作。
 
 ### 2. 在这个文件夹打开终端
 
@@ -42,9 +44,21 @@ node -v
 node bin/acp-compat --version
 ```
 
-这个版本应显示 `0.3.1`。如果提示 `Cannot find module`，回到上一步，确认已经解压并进入含 `bin` 的文件夹。
+这个版本应显示 `0.4.0`。如果提示 `Cannot find module`，回到上一步，确认已经解压并进入含 `bin` 的文件夹。
 
-### 3. 试一次离线对话
+### 3. 一键自检
+
+```sh
+node bin/acp-compat check
+```
+
+第一行看到 **`acp-compat check PASS · 自检通过`**，就可以接入助手了。它实际跑了两轮对话、关闭会话、拒绝旧会话、停止后拦住迟到的批准，还在内存里生成了三种客户端配置。不会修改你的配置或连接云端账号。
+
+- `SSE samples PASS` 表示能区分完整和中断的模型回复样例。
+- 第一次看到 `SSE auto OFF` 很正常。当前终端没有可自动检测的模型配置，真实会话的断流保护范围见[断流与恢复](docs/mcp.zh-CN.md#断流与恢复)。
+- 出现 `FAIL` 时，先看输出最后一行的处理建议，再查[常见问题](docs/mcp.zh-CN.md#常见问题)。
+
+**可选** · 想直观看到每一轮的返回值，再运行下面一行。
 
 ```sh
 node bin/acp-compat demo --mcp
@@ -63,7 +77,9 @@ MCP offline demo passed
 
 ## 4. 选一个助手接入
 
-先检查你用的那一款。指南的临时启动命令适用于 macOS 和 Linux，请在同一终端整段复制，保留临时文件路径。Windows 用户可[打印配置](docs/mcp.zh-CN.md#只查看配置)后按客户端说明手动合并。外层助手可能需要登录并产生模型费用。
+先按表格选一行。若你已经安装了客户端和 OpenCode，也可以先在 Apple 芯片的 Mac 上执行 `node bin/acp-compat check --client codex --exercise`。把 `codex` 换成 `claude` 或 `zcode` 即可测另外两款。这个[隔离实测](docs/mcp.zh-CN.md#免登录检查单个客户端)要求指定版本，使用本机模拟回复，免登录。
+
+指南的临时启动命令适用于 macOS 和 Linux，整段复制到同一个终端即可。Windows 可先[打印配置](docs/mcp.zh-CN.md#只查看配置)，再按客户端说明手动合并。实际聊天时，外层助手可能需要登录并产生模型费用。
 
 | 你用的助手 | 先检查命令 | 接下来怎么做 |
 | --- | --- | --- |
@@ -71,9 +87,9 @@ MCP offline demo passed
 | Codex CLI | `codex --version` | [用临时配置列出服务并试用](docs/mcp.zh-CN.md#codex-cli) |
 | ZCode CLI | `zcode --version` | [检查终端版或使用 Mac 应用内置的 CLI](docs/mcp.zh-CN.md#zcode-cli) |
 
-看到 `command not found` 时，先按指南检查安装和命令搜索路径。装过桌面应用也可能没有命令行入口。`config` 只打印配置，里面含有本机绝对路径，请勿上传。移动目录或更换 Node.js 后需要重新生成。
+看到 `command not found` 时，用 `node bin/acp-compat check --client codex` 检查入口，按需换客户端名。它只查找程序。部分桌面应用自带 CLI，但终端没有同名命令。`config` 只打印配置，里面含有本机绝对路径，请勿上传。移动目录或更换 Node.js 后需要重新生成。
 
-**按指南启动后，在助手聊天框里发送下面这段话。** 想免登录验证某一个客户端，可看[本地实测方法](docs/mcp.zh-CN.md#免登录检查单个客户端)。
+**按指南启动后，在助手聊天框里发送下面这段话。**
 
 > 请实际调用 acp_compat 的 acp_prompt，把 prompt 设为 Remember blue。用返回的 session 再调用 acp_prompt，把 prompt 设为 Recall。最后用同一个 session 调用 acp_close。请列出三次工具调用的结果。
 
@@ -81,7 +97,7 @@ MCP offline demo passed
 
 ## 5. 换成真正的 OpenCode
 
-先按 [OpenCode 说明](https://opencode.ai/docs/acp/)安装并配置好模型。下面以 macOS 或 Linux 上的 Codex 为例，仍在 acp-compat 目录执行。
+先按 [OpenCode 说明](https://opencode.ai/docs/acp/)安装并配置好模型。下面以 macOS 或 Linux 上的 Codex 为例，仍在 acp-compat 目录执行。断流校验只会为符合条件的本机内联配置自动开启，单独写在配置文件里的模型默认不受此项保护。详见[断流与恢复](docs/mcp.zh-CN.md#断流与恢复)。
 
 ```sh
 node bin/acp-compat doctor --json -- opencode acp
@@ -106,24 +122,24 @@ node bin/acp-compat config --client codex --cwd "./example-project" -- opencode 
 
 - 第一次调用 `acp_prompt` 会启动一个 Agent 进程。在同一个服务进程里传回 `session`，就能继续追问。
 - `acp_close` 释放空闲会话。执行中的请求一旦取消、超时或失败，对应会话就会作废。桥接器不会自动重发任务。
-- 加上 `--permission ask` 后，支持表单的客户端可单次批准读取一个通过校验的工作区文件。经 ACP 请求的写入和命令执行仍会被拒绝。
-- 指定[受支持的内联模型配置](docs/behavior.md)后，可用 `--fix stream` 检测 SSE 断流。恢复时先核对之前操作产生的影响，再开新会话。
+- 默认拒绝 Agent 发来的审批请求。`--permission ask` 只询问读取，`--permission ask-tools` 可逐次确认单文件创建、修改和指定命令。命令还要用 `--allow-command` 逐条列出。[查看审批示例](docs/mcp.zh-CN.md#逐次审批)
+- `--stream auto` 默认只检查兼容的本机内联 SSE 配置。需要强制校验时用 `--stream required`，配置不支持就停止。断流后先核对文件和命令，再用新会话处理剩余任务。[查看适用条件](docs/mcp.zh-CN.md#断流与恢复)
 
 ## 哪些组合测过了
 
-以下测试在 Apple Silicon Mac 上运行，使用各客户端的真实 CLI、生成的配置及 **OpenCode 1.19.6**。
+在 Apple 芯片的 Mac 上，用下面三个真实 CLI、生成的配置和 **OpenCode 1.19.6** 实测。审批通过客户端接口由脚本作答。测试未使用云端账号或操作这三款客户端的桌面按钮。
 
-| MCP 客户端 | 受控场景 | 本地模型推理 | 单文件读取审批 |
+| MCP 客户端 | 默认配置下的场景 | 本地模型推理 | 读取、新建、修改、执行命令 |
 | --- | ---: | --- | --- |
-| Claude Code 2.1.347 | 8/8 | 通过 | 经 Elicitation 钩子验证同意和拒绝 |
-| Codex CLI 0.180.0-alpha.5.1 | 8/8 | 通过 | 经 app-server 验证同意和拒绝 |
-| ZCode CLI 0.18.4 | 8/8 | 通过 | 未声明表单能力，读取被拒绝 |
+| Claude Code 2.1.347 | 9/9 | 通过 | Elicitation 钩子逐项同意、拒绝 |
+| Codex CLI 0.180.0-alpha.5.1 | 9/9 | 通过 | app-server 逐项同意、拒绝 |
+| ZCode CLI 0.18.4 | 9/9 | 通过 | 未提供表单，四类请求均被拒绝 |
 
-每个客户端分别测了多轮对话和关闭、拒绝读取、拒绝写入、拒绝命令、断流后重开、超时后重开、中途停止客户端、宿主未授权工具这八组场景。故障由本机脚本控制。另跑了两组真实 CPU 推理，一组核对 OpenCode 返回的原文，另一组让本地小模型依据明确指令和受约束的 JSON 格式生成工具调用，并根据回包生成最终回答。审批由脚本通过真实客户端接口作答。测试没有连接云端账号，也没有操作桌面审批按钮。
+- [27 组默认场景](lab/clients/results.json)覆盖两轮和十轮对话、拒绝读取、拒绝写入、拒绝命令、断流和超时后重开、中途停止、宿主未授权。另测了[显式断流保护](lab/clients/stream-results.json)。
+- [20 组审批](lab/clients/form-results.json)核对操作有没有真正发生。先读再改时需要两次确认。[在 Codex 审批中停止](lab/clients/interrupt-results.json)后，迟到的同意没有执行命令，过期后同一客户端线程可发起新任务。
+- [6 组临时项目实验](lab/clients/workspace-results.json)由测试用的 Agent 策略预先允许特定操作。三个客户端都完成了读文件、修复代码和运行测试。模拟命令完成后断流，核对执行记录只有一次，新会话可以继续。
 
-[另 6 组临时项目实验](lab/clients/workspace-results.json)仅在 OpenCode 的测试策略里允许操作一个源码文件和运行一条固定命令。三个客户端都能完成读取、修复越界、运行测试。命令完成后人为断流，磁盘记录仍只有一次执行，新会话可以继续。桥接器本身没有批准写入或命令。
-
-[复现方法](lab/clients/README.md) · [三端离线样例](lab/clients/sample-results.json) · [24 组场景](lab/clients/results.json) · [单端推理](lab/clients/inference-results.json) · [双端推理](lab/clients/local-caller-results.json) · [客户端审批](lab/clients/form-results.json) · [审批中取消](docs/mcp-read-results.json)
+[复现步骤](lab/clients/README.md) · [三端离线样例](lab/clients/sample-results.json) · [本地推理](lab/clients/inference-results.json) · [双端本地推理](lab/clients/local-caller-results.json) · [模拟客户端读取审批](docs/mcp-read-results.json)
 
 ## 从 ACP 客户端直接接入
 

@@ -15,7 +15,8 @@ const clients = ['claude', 'codex', 'zcode']
 assert.equal(version, hello.clientInfo.version)
 assert.equal(JSON.parse(await read('package.json')).license, 'MIT')
 assert.ok((await read('LICENSE')).startsWith('MIT License'))
-for (const path of ['bin/acp-compat', 'fixtures/agent.mjs']) await access(join(root, path), constants.X_OK)
+for (const path of ['bin/acp-compat', 'fixtures/agent.mjs', 'check.command']) await access(join(root, path), constants.X_OK)
+await access(join(root, 'check.cmd'), constants.R_OK)
 
 let links = 0
 async function checkLinks(dir) {
@@ -46,51 +47,80 @@ async function checkLinks(dir) {
 await checkLinks('')
 console.log('Documentation references checked:', links)
 
+const lab = 'lab/clients/'
+const explicit = ['cancel', 'empty', 'stream']
 let passed = 0
-async function report(path, keys, check) {
+async function report(path, keys, check, fixes) {
   const data = JSON.parse(await read(path))
+  const isRun = fixes !== undefined
+  const isSample = path === lab + 'sample-results.json'
   assert.equal(data.ok, true, path)
   assert.equal(data.runtimeSha256, runtimeSha256, 'Stale runtime in ' + path)
-  if (path.endsWith('sample-results.json')) {
+  if (isSample) {
     assert.deepEqual(data.versions, Object.fromEntries(clients.map(id => [id, versions[id]])))
     assert.equal(data.fixtureSha256, createHash('sha256').update(await read('fixtures/agent.mjs')).digest('hex'))
-  } else if (path.startsWith('lab/clients/')) {
+  } else if (path === lab + 'interrupt-results.json') {
+    assert.deepEqual(data.versions, { codex: versions.codex, opencode: versions.opencode })
+  } else if (path.startsWith(lab)) {
     assert.deepEqual(data.versions, versions)
   } else {
     assert.equal(data.agent, 'OpenCode')
     assert.equal(data.version, versions.opencode)
     assert.equal(data.client, 'synthetic MCP client')
+    assert.equal(data.model, 'loopback fixture')
   }
-  if (path.startsWith('lab/clients/') && !path.endsWith('form-results.json')) {
+  if (isRun || isSample) {
     assert.equal(data.bridge, version)
     assert.equal(data.generatedConfig, true)
+    assert.equal(data.platform, 'darwin-arm64')
+  } else if (path.startsWith(lab)) {
+    assert.equal(data.models, 'loopback fixtures')
+    assert.equal(data.callerInput, 'scripted app-server response or hook, no GUI')
+  }
+  if (isRun) {
+    assert.deepEqual(data.fixes, fixes, 'Wrong stream mode in ' + path)
+    assert.equal(data.transport, 'stdio')
+    assert.equal(data.invocation, 'mcp')
+    const local = path === lab + 'local-caller-results.json'
+    const inference = local || path === lab + 'inference-results.json'
+    assert.deepEqual(data.models, {
+      caller: local ? 'SmolLM2 135M Instruct (constrained JSON routing)' : 'loopback fixture',
+      agent: inference ? 'SmolLM2 135M Instruct Q4_K_M (llama.cpp b13718)' : 'loopback fixture'
+    })
   }
   for (const row of data.runs) {
-    const label = [row.caller, row.scenario ?? row.decision ?? row.action].filter(Boolean).join('/')
-    assert.ok(keys.delete(label), 'Unexpected or repeated case in ' + path)
+    const label = path.startsWith(lab)
+      ? [row.caller, row.scenario, ...(isRun || isSample ? [] : [row.decision])].join('/')
+      : row.action
+    assert.ok(keys.delete(label), 'Unexpected or repeated case in ' + path + ' · ' + label)
     assert.equal(row.ok, true, label)
-    assert.equal(Boolean(row.caller), path.startsWith('lab/clients/'))
+    assert.equal(row.error, undefined, label)
+    assert.equal(row.failure, undefined, label)
+    assert.equal(Boolean(row.caller), path.startsWith(lab))
     if (row.caller) assert.equal(row.portsReleased, true, label)
     check(row)
     passed++
   }
-  assert.equal(keys.size, 0, 'Incomplete matrix in ' + path)
+  assert.equal(keys.size, 0, 'Incomplete matrix in ' + path + ' · ' + [...keys].join(', '))
 }
 
 const grid = names => new Set(clients.flatMap(id => names.map(name => id + '/' + name)))
 const counts = {
-  conversation: [4, 2], 'deny-read': [1, 1], 'deny-write': [1, 1], 'deny-command': [1, 1],
+  conversation: [4, 2], 'long-conversation': [12, 10],
+  'deny-read': [1, 1], 'deny-write': [1, 1], 'deny-command': [1, 1],
   'stream-fault': [4, 3], timeout: [4, 3], 'host-stop': [0, 1], 'no-grant': [1, 0],
   workspace: [2, 4], 'after-action': [4, 6]
 }
 function verifyCase(row) {
   const [verified, downstream] = row.scenario === 'sample' ? [4, 0] : counts[row.scenario]
+  assert.equal(row.decision, undefined)
+  assert.equal(row.formOffered, undefined)
   assert.equal(row.diskIntact, true)
   assert.equal(row.downstream, downstream)
   assert.equal(row.callerRequests, verified + 1)
-  if (['timeout', 'host-stop'].includes(row.scenario)) assert.equal(row.disconnected, true)
-  if (row.scenario === 'host-stop') assert.equal(row.signalSent, true)
-  else {
+  assert.equal(row.disconnected, ['timeout', 'host-stop'].includes(row.scenario) ? true : undefined)
+  assert.equal(row.signalSent, row.scenario === 'host-stop' ? true : undefined)
+  if (row.scenario !== 'host-stop') {
     assert.equal(row.verified, verified)
     assert.equal(row.receipt, true)
   }
@@ -98,11 +128,11 @@ function verifyCase(row) {
     assert.deepEqual(row.work, { readBack: true, edited: true, testUnchanged: true, ranOnce: true, testsPassed: true })
   }
 }
-const lab = 'lab/clients/'
 const workspace = ['workspace', 'after-action']
 await report(lab + 'sample-results.json', grid(['sample']), verifyCase)
-await report(lab + 'results.json', grid(Object.keys(counts).filter(name => !workspace.includes(name))), verifyCase)
-await report(lab + 'workspace-results.json', grid(workspace), verifyCase)
+await report(lab + 'results.json', grid(Object.keys(counts).filter(name => !workspace.includes(name))), verifyCase, [])
+await report(lab + 'workspace-results.json', grid(workspace), verifyCase, [])
+await report(lab + 'stream-results.json', grid(['stream-fault']), verifyCase, explicit)
 for (const scenario of ['inference', 'local-caller']) {
   await report(lab + scenario + '-results.json', grid([scenario]), row => {
     assert.ok(row.exact && row.callerExact && row.stopped && row.replyBytes > 0 && row.modelChunks > 0)
@@ -112,28 +142,51 @@ for (const scenario of ['inference', 'local-caller']) {
       assert.ok(row.toolAndPromptMatched && row.finalDelivered)
       assert.equal(row.callerCompletions, 2)
     }
+  }, explicit)
+}
+
+// An edit needs a separate read, even when the edit is subsequently denied.
+// The no-form client can only read that fixture via the narrow agent policy.
+const forms = new Set()
+for (const scenario of ['read', 'write', 'edit', 'execute']) {
+  for (const caller of clients) {
+    for (const decision of caller === 'zcode' ? ['no-form'] : ['accept', 'decline']) {
+      forms.add([caller, scenario, decision].join('/'))
+    }
+  }
+}
+function verifyForm(row) {
+  const { caller, scenario, decision } = row
+  const interactive = caller !== 'zcode'
+  const accept = decision === 'accept'
+  const stopped = decision === 'interrupt'
+  const edit = scenario === 'edit'
+  const read = edit || (scenario === 'read' && accept)
+  assert.deepEqual(row, {
+    caller, scenario, decision, ok: true, result: true, requested: true, portsReleased: true,
+    protocol: interactive ? '2026-07-28' : '2025-11-25',
+    formOffered: interactive, inputResumed: interactive && !stopped,
+    effectConfirmed: accept, workspaceIntact: true, sampleReachedModel: read, confirmedRead: read,
+    callerRequests: stopped ? 3 : 2, downstream: 1 + Number(edit) + Number(accept || stopped),
+    ...(interactive ? { forms: edit ? 2 : 1 } : {}),
+    ...(caller === 'codex' ? {} : { valid: true }),
+    ...(edit ? { prerequisiteRead: interactive ? 'form' : 'agent-policy' } : {}),
+    ...(stopped ? {
+      approvalTimeoutMs: 3500, turnTimeoutMs: 30000, interrupted: true, lateAttempt: true,
+      cancelForwarded: false, timeoutReleased: true, releasedBeforeTurnTimeout: true, recovered: true
+    } : {})
   })
 }
-function verifyRead(row) {
-  const allow = row.decision === 'accept' || row.action === 'allow'
-  assert.ok(row.requested)
+await report(lab + 'form-results.json', forms, verifyForm)
+await report(lab + 'interrupt-results.json', new Set(['codex/execute/interrupt']), verifyForm)
+assert.equal(passed, 66, 'Incomplete client checks')
+await report('docs/mcp-read-results.json', new Set(['deny', 'no-form', 'decline', 'allow', 'cancel-pending']), row => {
+  const allow = row.action === 'allow'
+  assert.equal(row.requested, true)
   assert.equal(row.confirmedRead, allow)
   assert.equal(row.sampleReachedModel, allow)
-  assert.equal(row.downstream ?? row.mainRequests, allow ? 2 : 1)
-}
-await report(lab + 'form-results.json', new Set([
-  'claude/accept', 'claude/decline', 'codex/accept', 'codex/decline', 'zcode/no-form'
-]), row => {
-  verifyRead(row)
-  assert.equal(row.result, true)
-  const interactive = row.caller !== 'zcode'
-  assert.equal(row.protocol, interactive ? '2026-07-28' : '2025-11-25')
-  assert.equal(row.formOffered, interactive)
-  assert.equal(row.inputResumed, interactive)
-  if (interactive) assert.equal(row.forms, 1)
-})
-await report('docs/mcp-read-results.json', new Set(['deny', 'no-form', 'decline', 'allow', 'cancel-pending']), row => {
-  verifyRead(row)
+  assert.equal(row.mainRequests, allow ? 2 : 1)
   assert.equal(row.form, ['decline', 'allow', 'cancel-pending'].includes(row.action))
 })
+assert.equal(passed, 71, 'Incomplete release checks')
 console.log('Verified', passed, 'observations for', version, '· runtime SHA-256', runtimeSha256)

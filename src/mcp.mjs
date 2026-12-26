@@ -4,7 +4,7 @@ import { resolveWorkspace } from './setup.mjs'
 import { hello } from './client.mjs'
 import { readFrames, writeFrame } from './frames.mjs'
 import { deadline } from './process.mjs'
-import { accepted, offersForm, PendingForms, readForm, supportsForm } from './mcp-forms.mjs'
+import { accepted, approvalForm, formPrefix, offersForm, PendingForms, supportsForm } from './mcp-forms.mjs'
 import { SessionPool } from './mcp-sessions.mjs'
 import { callTool, object, tools } from './mcp-tools.mjs'
 
@@ -14,7 +14,12 @@ const versions = [modern, ...legacy]
 const prefix = 'io.modelcontextprotocol/'
 const serverInfo = hello.clientInfo
 const capabilities = { tools: { listChanged: false } }
-const instructions = 'Start with acp_prompt, pass its session for follow-ups, then acp_close. Do not retry failed turns automatically.'
+function instructions(pool) {
+  const status = pool.stream.enabled ? 'Inline SSE verification enabled.'
+    : pool.stream.mode === 'required' ? 'Stream verification required but the configuration is unavailable.'
+      : 'Model stream completion is unverified. Check tool effects before continuing.'
+  return 'Start with acp_prompt, pass its session for follow-ups, then acp_close. Do not retry failed turns automatically. ' + status
+}
 const cache = { ttlMs: 0, cacheScope: 'private' }
 const validId = id => (typeof id === 'string' && id.length <= 512) || Number.isSafeInteger(id)
 
@@ -51,7 +56,7 @@ class Connection {
 
   approve(label, signal) {
     if (signal.aborted || this.stopping || this.forms.size >= 4) return false
-    const id = 'read-' + randomUUID()
+    const id = formPrefix(label) + randomUUID()
     return new Promise(resolve => {
       const settle = approved => {
         signal.removeEventListener('abort', cancel)
@@ -65,7 +70,7 @@ class Connection {
       }
       signal.addEventListener('abort', cancel, { once: true })
       this.forms.set(id, settle)
-      this.send({ id, ...readForm(label, this.version === '2025-11-25') }, signal, () => { sent = true })
+      this.send({ id, ...approvalForm(label, this.version === '2025-11-25') }, signal, () => { sent = true })
     })
   }
 
@@ -101,7 +106,7 @@ class Connection {
         this.version = legacy.includes(params.protocolVersion) ? params.protocolVersion : legacy[0]
         const offer = params.capabilities.elicitation
         this.canAsk = offersForm(offer) && ['2025-11-25', '2025-06-18'].includes(this.version)
-        return this.send({ id, result: { protocolVersion: this.version, capabilities, serverInfo, instructions } })
+        return this.send({ id, result: { protocolVersion: this.version, capabilities, serverInfo, instructions: instructions(this.pool) } })
       }
       if (method === 'ping') return this.send({ id, result: {} })
       if (!this.ready) return invalid()
@@ -109,7 +114,7 @@ class Connection {
     const reply = (data, signal = undefined, target = id, onWrite = undefined) => this.send({ id: target, result: current ?
       { resultType: 'complete', ...data, _meta: { [prefix + 'serverInfo']: serverInfo } } : data }, signal, onWrite)
     if (method === 'server/discover') return reply({ ...cache, supportedVersions: versions,
-      serverInfo, capabilities, instructions })
+      serverInfo, capabilities, instructions: instructions(this.pool) })
     if (method === 'tools/list') {
       const advertised = !current && this.version < '2025-06-18'
         ? tools.map(({ outputSchema, ...t }) => t) : tools

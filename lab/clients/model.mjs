@@ -102,7 +102,7 @@ export function toolResult(messages, id) {
   return results.length === 1 ? results[0] : undefined
 }
 
-export async function hostMock(next) {
+export async function hostMock(next, maxCalls = 10) {
   const route = '/' + nonce() + nonce()
   let calls = 0
   async function handle(req, res) {
@@ -118,7 +118,7 @@ export async function hostMock(next) {
       raw += piece
       if (raw.length > 3e6) return res.writeHead(413).end()
     }
-    if (++calls > 10) return res.writeHead(400).end()
+    if (++calls > maxCalls) return res.writeHead(400).end()
     const data = JSON.parse(raw)
     if (!data.stream) return res.writeHead(400).end()
     const turn = await next(data.input ?? data.messages, offeredTools(data.tools))

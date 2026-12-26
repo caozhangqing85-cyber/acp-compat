@@ -8,6 +8,12 @@ import { CompletionStream } from './sse.mjs'
 const names = ['OPENCODE_CONFIG_CONTENT', 'KILO_CONFIG_CONTENT', 'NIKCLI_CONFIG_CONTENT']
 const invalid = () => { throw new Error('STREAM_CONFIG') }
 
+function listenPort(env) {
+  const value = env.ACP_COMPAT_STREAM_PORT ?? '0'
+  if (!/^\d{1,5}$/.test(value) || Number(value) > 65535) invalid()
+  return Number(value)
+}
+
 // Only explicit, single-provider inline configurations are eligible. Never read
 // settings, infer a provider from the caller's credentials, or follow redirects.
 function targetFor(env) {
@@ -21,6 +27,9 @@ function targetFor(env) {
     if (!Array.isArray(enabled) || enabled.length !== 1 || typeof enabled[0] !== 'string') invalid()
     const provider = config.provider?.[enabled[0]]
     const url = provider?.options?.baseURL
+    // The gate forwards only a fixed set of headers. Reject custom headers
+    // consistently in both explicit ACP and automatic MCP modes.
+    if (provider?.options?.headers !== undefined || provider?.headers !== undefined) invalid()
     if (provider?.npm !== '@ai-sdk/openai-compatible' || typeof url !== 'string' ||
       !/^https?:\/\/[^/]/i.test(url) || (base && base !== url) || /[\s{}?#\\\x00-\x1f\x7f]/.test(url)) invalid()
     base = url
@@ -36,6 +45,23 @@ function targetFor(env) {
     !(endpoint.protocol === 'https:' || (endpoint.protocol === 'http:' &&
       endpoint.hostname === '127.0.0.1' && endpoint.port))) invalid()
   return { endpoint, entries }
+}
+
+// Report capability without retaining URLs or API keys. Remote traffic is
+// never redirected unless the operator explicitly requires verification.
+export function streamStatus(env, fixes = [], stream = 'auto') {
+  const mode = fixes.includes('stream') ? 'required' : stream
+  const unavailable = status => ({ mode, status, enabled: false, local: false })
+  if (mode === 'off') return unavailable('disabled')
+  if (!names.some(name => env[name])) return unavailable('missing')
+  try {
+    listenPort(env)
+    const { endpoint } = targetFor(env)
+    const local = endpoint.protocol === 'http:' && endpoint.hostname === '127.0.0.1'
+    return { mode, status: 'eligible', enabled: mode === 'required' || local, local }
+  } catch {
+    return unavailable('unsupported')
+  }
 }
 
 function refuse(res) {
@@ -98,11 +124,10 @@ async function forward(response, res, turn) {
 
 // One bridge process can observe one generating session at a time. HTTP
 // requests have no ACP id. An ambiguous turn must never borrow another's EOF.
-export async function openStreamGate(source, idle = 120000) {
+export async function openStreamGate(source, idle = 120000, onInterrupt = undefined) {
   const { endpoint, entries } = targetFor(source)
   const route = '/' + randomBytes(24).toString('hex') + '/v1'
-  const port = Number(source.ACP_COMPAT_STREAM_PORT ?? 0)
-  if (!Number.isSafeInteger(port) || port < 0 || port > 65535) invalid()
+  const port = listenPort(source)
   const env = { ...source }
   delete env.ACP_COMPAT_STREAM_PORT
   let active
@@ -130,7 +155,12 @@ export async function openStreamGate(source, idle = 120000) {
       const [response] = await reply
       await forward(response, res, turn)
     } catch {
-      if (!turn.cancel) turn.interrupted = true
+      if (!turn.cancel && !turn.interrupted && active === turn) {
+        turn.interrupted = true
+        // Revoke a pending MCP decision immediately. Waiting for the agent's
+        // terminal frame would leave a window for a late approval.
+        onInterrupt?.()
+      }
       refuse(res)
     } finally {
       outgoing.delete(upstream)

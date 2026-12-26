@@ -9,14 +9,14 @@ import { launch } from './process.mjs'
  * @param {string[]} command
  * @param {string[]} fixes
  * @param {{input?:import('node:stream').Readable, output?:import('node:stream').Writable,
- *   timeout?:number, cwd?:string, env?:NodeJS.ProcessEnv, signal?:AbortSignal}} [options]
+ *   timeout?:number, cwd?:string, env?:NodeJS.ProcessEnv, signal?:AbortSignal, onInterrupt?:()=>void}} [options]
  */
 export async function relay(command, fixes, {
-  input = process.stdin, output = process.stdout, timeout = 15000, cwd, env = process.env, signal
+  input = process.stdin, output = process.stdout, timeout = 15000, cwd, env = process.env, signal, onInterrupt
 } = {}) {
   if (fixes.includes('nikcli')) await verifyNikcli(command)
   const guard = new Guards(fixes, { timeout })
-  const gate = fixes.includes('stream') ? await openStreamGate(env) : undefined
+  const gate = fixes.includes('stream') ? await openStreamGate(env, undefined, onInterrupt) : undefined
   let control, proc
   try {
     if (fixes.includes('control')) {

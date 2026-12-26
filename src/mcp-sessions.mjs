@@ -1,10 +1,12 @@
 import { randomBytes } from 'node:crypto'
+import { ToolApprovals } from './mcp-actions.mjs'
 import { ReadApprovals } from './mcp-read.mjs'
 import { PassThrough } from 'node:stream'
 import { setTimeout as delay } from 'node:timers/promises'
 import { connectStreams, hello } from './client.mjs'
 import { deadline } from './process.mjs'
 import { relay } from './relay.mjs'
+import { streamStatus } from './stream.mjs'
 
 const cancelled = { outcome: 'cancelled' }
 const maxAnswerBytes = 128 * 1024
@@ -42,33 +44,46 @@ export function agentEnv(source, extras = []) {
     'XDG_CONFIG_HOME', 'XDG_CACHE_HOME', 'XDG_STATE_HOME', 'XDG_DATA_HOME', 'XDG_RUNTIME_DIR',
     'NO_PROXY', 'no_proxy', 'SSL_CERT_FILE', 'SSL_CERT_DIR', 'NODE_EXTRA_CA_CERTS', 'DO_NOT_TRACK',
     'GIT_CONFIG_NOSYSTEM', 'GIT_CONFIG_GLOBAL', 'GIT_TERMINAL_PROMPT', 'ACP_COMPAT_STREAM_PORT', ...extras])
-  return Object.fromEntries(Object.entries(source).filter(([key]) =>
-    names.has(key) || /^(OPENCODE|NIKCLI|KILO)_(CONFIG|CONFIG_DIR|CONFIG_CONTENT|TEST_HOME|DISABLE_[A-Z_]+)$/.test(key)))
+  const clean = {}
+  for (const [key, value] of Object.entries(source)) {
+    const name = process.platform === 'win32' && key.toUpperCase() === 'PATH' ? 'PATH' : key
+    if (names.has(name) || /^(OPENCODE|NIKCLI|KILO)_(CONFIG|CONFIG_DIR|CONFIG_CONTENT|TEST_HOME|DISABLE_[A-Z_]+)$/.test(name)) {
+      clean[name] = value
+    }
+  }
+  return clean
 }
 
 export class SessionPool {
   constructor(command, opts) {
     this.command = command
-    this.options = { cwd: opts.cwd, env: agentEnv(process.env, opts['pass-env']),
-      timeout: opts.timeout, fixes: [...new Set(['cancel', 'empty', ...opts.fixes])] }
+    const env = agentEnv(process.env, opts['pass-env'])
+    this.stream = streamStatus(env, opts.fixes, opts.stream)
+    const fixes = new Set(['cancel', 'empty', ...opts.fixes])
+    if (this.stream.enabled) fixes.add('stream')
+    this.options = { cwd: opts.cwd, env, timeout: opts.timeout, fixes: [...fixes] }
     this.idle = opts.idle
-    this.ask = opts.permission === 'ask'
+    this.permissionMode = opts.permission
+    this.commands = opts['allow-command']
+    this.approvalTimeout = opts.approvalTimeout ?? 30000
     this.sessions = new Map()
     this.closing = new Set()
     this.stopped = false
   }
 
   open() {
+    if (this.stream.mode === 'required' && !this.stream.enabled) fail('STREAM_CONFIG')
     if (this.sessions.size + this.closing.size >= 4) fail('SESSION_LIMIT')
     const handle = 's_' + randomBytes(16).toString('hex')
     const entry = { handle, sid: undefined, active: undefined, peer: undefined, timer: undefined }
-    entry.peer = startPeer(this.command, this.options, {
+    const onInterrupt = () => entry.active?.abort('STREAM_INTERRUPTED')
+    entry.peer = startPeer(this.command, { ...this.options, onInterrupt }, {
       timeout: this.options.timeout,
       onUpdate: params => {
         const turn = entry.active
         if (!turn?.prompting || !entry.sid || params?.sessionId !== entry.sid || turn.signal.aborted) return
         const update = params.update
-        if (['tool_call', 'tool_call_update'].includes(update?.sessionUpdate)) turn.reads?.observe(update)
+        if (['tool_call', 'tool_call_update'].includes(update?.sessionUpdate)) turn.approvals?.observe(update)
         if (update?.sessionUpdate !== 'agent_message_chunk' || update.content?.type !== 'text') return
         const text = update.content.text
         if (typeof text !== 'string') fail('INVALID_RESPONSE')
@@ -90,10 +105,16 @@ export class SessionPool {
   async permission(entry, params) {
     const turn = entry.active
     if (!turn?.prompting || turn.signal.aborted || turn.denied || params?.sessionId !== entry.sid) return cancelled
-    if (this.ask && turn.ask && !turn.waiting && ++turn.requests <= 8) {
+    if (turn.approvals && turn.ask && !turn.waiting && ++turn.requests <= 8) {
       turn.waiting = true
       try {
-        const optionId = await turn.reads.approve(params, turn.ask, turn.signal)
+        const ask = async (target, signal) => {
+          // A client can abandon a form without ever sending a cancellation.
+          const timer = setTimeout(() => turn.abort('APPROVAL_TIMEOUT'), this.approvalTimeout)
+          try { return await turn.ask(target, signal) }
+          finally { clearTimeout(timer) }
+        }
+        const optionId = await turn.approvals.approve(params, ask, turn.signal)
         if (optionId && entry.active === turn && !turn.signal.aborted && !turn.denied) {
           return { outcome: 'selected', optionId }
         }
@@ -143,10 +164,11 @@ export class SessionPool {
     if (entry.active) fail('SESSION_BUSY')
     clearTimeout(entry.timer)
     const controller = new AbortController()
-    const abort = reason => controller.abort(new Error(reason))
+    const abort = reason => controller.abort(Object.assign(new Error(reason), { reason }))
     const cancel = () => abort('INTERRUPTED')
     const turn = { signal: controller.signal, abort, ask, progress, requests: 0, text: '', size: 0 }
-    if (this.ask && ask) turn.reads = new ReadApprovals(this.options.cwd)
+    if (ask && this.permissionMode === 'ask') turn.approvals = new ReadApprovals(this.options.cwd)
+    if (ask && this.permissionMode === 'ask-tools') turn.approvals = new ToolApprovals(this.options.cwd, this.commands)
     entry.lastTurn = undefined
     entry.active = turn
     signal.addEventListener('abort', cancel, { once: true })

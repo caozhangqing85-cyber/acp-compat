@@ -27,9 +27,13 @@ export async function configSnippet(command, opts) {
   if (!program) throw new Error('AGENT_NOT_FOUND')
   const target = opts.sample ? [program, fixture, 'acp', 'memory'] : [program, ...command.slice(1)]
   const flags = ['--cwd', cwd]
-  for (const option of ['permission', 'timeout-ms', 'idle-ms', 'fix']) {
+  // Samples never contact a model, even when an MCP host inherits a provider.
+  if (opts.sample) flags.push('--stream', 'off')
+  for (const option of ['permission', 'timeout-ms', 'idle-ms', 'approval-timeout-ms', 'fix', 'stream']) {
+    if (opts.sample && (option === 'stream' || option === 'fix' && opts.fixes?.includes('stream'))) continue
     if (opts[option] !== undefined) flags.push('--' + option, opts[option])
   }
+  for (const candidate of opts['allow-command'] ?? []) flags.push('--allow-command', candidate)
   for (const key of opts['pass-env'] ?? []) flags.push('--pass-env', key)
   const args = [cli, 'mcp', ...flags, '--', ...target]
   if (args.some(arg => /[\x00-\x1f\x7f]/.test(arg))) throw new Error('USAGE')

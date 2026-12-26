@@ -144,6 +144,27 @@ test('default denial, explicit read approval and late approval after cancel', as
   })
 })
 
+test('a legacy form is withdrawn on its own deadline and a late answer cannot authorize a read', async () => {
+  await serve(['--permission', 'ask-tools', '--timeout-ms', '8000', '--approval-timeout-ms', '350'],
+    async ({ cwd, call, send, read, ask, events }) => {
+      await writeFile(join(cwd, 'sample.txt'), 'test')
+      const { session } = await ask(1, 'open')
+      await call(2, 'ask', session)
+      const form = await read()
+      assert.equal(form.method, 'elicitation/create')
+      const withdrawal = await read()
+      assert.equal(withdrawal.method, 'notifications/cancelled')
+      assert.equal(withdrawal.params.requestId, form.id)
+      await send({ id: form.id, result: { action: 'accept', content: { allow: true } } })
+      const reply = await read()
+      assert.equal(reply.id, 2)
+      assert.match(reply.result.content[0].text, /^APPROVAL_TIMEOUT/)
+      await ask(3, 'stale', session, 'SESSION_NOT_FOUND')
+      assert.equal((await ask(4, 'fresh')).text, 'turn 1')
+      assert.equal((await events()).some(e => e.event === 'allowed'), false)
+    })
+})
+
 test('peer exit also reaps helpers holding inherited output pipes', { skip: process.platform === 'win32' }, async () => {
   await serve([], async ({ ask }) => {
     const { session } = await ask(1, 'finish')

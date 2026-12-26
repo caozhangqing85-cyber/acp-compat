@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "bridge": "0.3.1",
-  "runtimeSha256": "87eabd578fdf69b4ef2e4337bcdfb495d6eb17a490ca65f54c6078ef8e264c5b",
+  "bridge": "0.4.0",
+  "runtimeSha256": "67b82bc0d2aaa558aa1e289ebb706e95b83c20a602c05aa332f22280b6ce2ed3",
   "fixtureSha256": "d58b911d54933b4c055b6be0d7d6922d15586a075519c9b1d7d74b3717c4edb6",
   "platform": "darwin-arm64",
   "node": "23.11.0",

@@ -26,14 +26,21 @@ test('both quick starts reproduce the printed results from a fresh folder', () =
       return result.stdout.trim()
     }
     const version = run('--version')
+    const check = run('check')
+    assert.match(check, /^acp-compat check PASS · 自检通过/)
+    assert.match(check, /MCP PASS/)
+    assert.match(check, /SSE samples PASS/)
+    assert.match(check, /SSE auto OFF/)
     const demo = run('demo', '--mcp')
     assert.equal(demo.split('\n').length, 4)
     for (const file of ['README.md', 'README.zh-CN.md']) {
       const text = await read(file)
       assert.ok(text.includes('acp-compat-' + version + '.tgz'), file)
       assert.ok(text.includes('```text\n' + demo + '\n```'), file)
-      assert.deepEqual(shellBlocks(text).slice(0, 5), [
-        'node -v', 'node bin/acp-compat --version', 'node bin/acp-compat demo --mcp',
+      assert.ok(text.includes(check.split('\n')[0]), file)
+      assert.ok(text.includes('SSE auto OFF'), file)
+      assert.deepEqual(shellBlocks(text).slice(0, 6), [
+        'node -v', 'node bin/acp-compat --version', 'node bin/acp-compat check', 'node bin/acp-compat demo --mcp',
         'node bin/acp-compat doctor --json -- opencode acp',
         'mkdir -p "./example-project"\nnode bin/acp-compat config --client codex --cwd "./example-project" -- opencode acp'
       ], file)
@@ -53,6 +60,14 @@ test('both client guides give the same temporary setup commands', async () => {
   const commands = file => read(file).then(shellBlocks)
   const guide = await commands('docs/mcp.md')
   const localized = await commands('docs/mcp.zh-CN.md')
+  for (const example of [
+    'node bin/acp-compat check --client codex --exercise',
+    'node bin/acp-compat check -- opencode acp',
+    'node bin/acp-compat config --client codex --cwd "./example-project" --permission ask-tools --allow-command "node verify.mjs" -- opencode acp'
+  ]) {
+    assert.ok(guide.includes(example), example)
+    assert.ok(localized.includes(example), example)
+  }
   const sample = blocks => blocks.filter(block => block.includes(' --sample >'))
   assert.deepEqual(sample(guide), sample(localized))
   for (const name of ['claude', 'codex', 'zcode']) {

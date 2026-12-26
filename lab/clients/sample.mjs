@@ -16,10 +16,15 @@ const fixtureSha256 = createHash('sha256').update(sample).digest('hex')
 async function check(caller) {
   try {
     await verify(caller)
-  } catch {
-    console.error('Check ' + caller + ' ' + versions[caller] + ' and its path in lab/clients/README.md.')
-    console.error('请核对客户端版本与路径。只想试用可运行 node bin/acp-compat demo --mcp')
-    throw new Error()
+  } catch (error) {
+    if (error.message === 'INVALID_PATH') {
+      console.error('Set ' + error.variable + ' to an absolute path or unset it to use the default.')
+      console.error('请将 ' + error.variable + ' 设为绝对路径，或取消设置以使用默认位置。')
+    } else {
+      console.error('Check ' + caller + ' ' + versions[caller] + ' and its path in lab/clients/README.md.')
+      console.error('请核对客户端版本与路径。只想试用可运行 node bin/acp-compat demo --mcp')
+    }
+    throw error
   }
   return withScratch(async ({ root, cwd, env, signal }) => {
     stage(root)

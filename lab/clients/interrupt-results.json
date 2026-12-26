@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "versions": {
+    "codex": "0.180.0-alpha.5.1",
+    "opencode": "1.19.6"
+  },
+  "runtimeSha256": "67b82bc0d2aaa558aa1e289ebb706e95b83c20a602c05aa332f22280b6ce2ed3",
+  "models": "loopback fixtures",
+  "callerInput": "scripted app-server response or hook, no GUI",
+  "runs": [
+    {
+      "caller": "codex",
+      "scenario": "execute",
+      "decision": "interrupt",
+      "ok": true,
+      "result": true,
+      "forms": 1,
+      "interrupted": true,
+      "lateAttempt": true,
+      "timeoutReleased": true,
+      "releasedBeforeTurnTimeout": true,
+      "recovered": true,
+      "approvalTimeoutMs": 3500,
+      "turnTimeoutMs": 30000,
+      "cancelForwarded": false,
+      "protocol": "2026-07-28",
+      "formOffered": true,
+      "inputResumed": false,
+      "requested": true,
+      "effectConfirmed": false,
+      "workspaceIntact": true,
+      "sampleReachedModel": false,
+      "confirmedRead": false,
+      "callerRequests": 3,
+      "downstream": 2,
+      "portsReleased": true
+    }
+  ]
+}

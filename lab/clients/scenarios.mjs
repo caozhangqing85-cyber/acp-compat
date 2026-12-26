@@ -8,6 +8,7 @@ import { projectCheck, workPlans } from './workspace.mjs'
 
 export const scripts = {
   conversation: ['open', 'continue', 'close', 'stale'],
+  'long-conversation': ['open', ...Array(9).fill('continue'), 'close', 'stale'],
   'deny-read': ['read'],
   'deny-write': ['write'],
   'deny-command': ['bash'],

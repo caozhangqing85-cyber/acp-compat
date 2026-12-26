@@ -1,5 +1,5 @@
 import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
-import { isAbsolute, join } from 'node:path'
+import { dirname, isAbsolute, join } from 'node:path'
 import { capture } from '../../src/process.mjs'
 import { restricted, withScratch } from '../../src/isolation.mjs'
 
@@ -8,21 +8,27 @@ export const versions = {
 }
 
 function location(key, fallback) {
-  const value = process.env['ACP_LAB_' + key] ?? fallback
-  if (!isAbsolute(value) || /[\r\n\x00]/.test(value)) throw new Error('INVALID_PATH')
+  const variable = 'ACP_LAB_' + key
+  const value = process.env[variable] ?? fallback
+  if (!isAbsolute(value) || /[\r\n\x00]/.test(value)) {
+    throw Object.assign(new Error('INVALID_PATH'), { variable })
+  }
   return value
 }
 
-const resources = location('ZCODE_RESOURCES', '/Applications/ZCode.app/Contents/Resources')
 // ZCode can run with the same Node that launched this lab, even without a second app installed.
 const bundledNode = '/Applications/ChatGPT.app/Contents/Resources/node'
-const programs = {
-  claude: [location('CLAUDE', '/opt/homebrew/bin/claude')],
-  codex: [location('CODEX', '/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex')],
-  zcode: [location('ZCODE_NODE', existsSync(bundledNode) ? bundledNode : process.execPath), join(resources, 'glm', 'zcode.cjs')],
-  opencode: [location('OPENCODE', '/opt/homebrew/bin/opencode')]
+const resolveProgram = {
+  claude: () => [location('CLAUDE', '/opt/homebrew/bin/claude')],
+  codex: () => [location('CODEX', '/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex')],
+  zcode: () => [location('ZCODE_NODE', existsSync(bundledNode) ? bundledNode : process.execPath),
+    join(location('ZCODE_RESOURCES', '/Applications/ZCode.app/Contents/Resources'), 'glm', 'zcode.cjs')],
+  opencode: () => [location('OPENCODE', '/opt/homebrew/bin/opencode')]
 }
-export const opencode = programs.opencode[0]
+
+// Each lab verifies its selected programs first. Keep exactly the paths it checked.
+const programs = {}
+export let opencode
 
 export function directory(dir) {
   mkdirSync(dir, { mode: 0o700, recursive: true })
@@ -34,8 +40,9 @@ function write(file, value) {
 }
 
 export async function verify(id) {
+  const command = resolveProgram[id]()
   await withScratch(async ({ root, cwd, env, signal }) => {
-    const cmd = await restricted([...programs[id], '--version'], root)
+    const cmd = await restricted([...command, '--version'], root)
     Object.assign(env, {
       CODEX_HOME: cwd, CLAUDE_CONFIG_DIR: cwd, CLAUDE_CODE_TMPDIR: root,
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1', DISABLE_AUTOUPDATER: '1'
@@ -43,6 +50,8 @@ export async function verify(id) {
     const text = await capture(cmd, { cwd, env, signal }, 32768, 9000)
     if (!text.trim().split(/\s+/).includes(versions[id])) throw new Error('VERSION_MISMATCH')
   })
+  programs[id] = command
+  if (id === 'opencode') opencode = command[0]
 }
 
 const tools = ['acp_prompt', 'acp_close']
@@ -113,9 +122,11 @@ function zcode({ root, cwd, url, snippet, cfg, prompt, scenario }) {
   })
   // Keep all generated state under HOME. Neither file in the installation is modified.
   directory(join(root, 'glm', 'provider'))
-  copyFileSync(programs.zcode[1], join(root, 'glm', 'zcode.cjs'))
+  const [node, script] = programs.zcode
+  const resources = dirname(dirname(script))
+  copyFileSync(script, join(root, 'glm', 'zcode.cjs'))
   copyFileSync(join(resources, 'config', 'provider', 'zcode-builtin.json'), join(root, 'glm', 'provider', 'zcode-builtin.json'))
-  return [programs.zcode[0], join(root, 'glm', 'zcode.cjs'), '--no-color', '--json', '--toolsearch-mode', 'off',
+  return [node, join(root, 'glm', 'zcode.cjs'), '--no-color', '--json', '--toolsearch-mode', 'off',
     '--mode', 'build', '--cwd', cwd, '-p', prompt]
 }
 

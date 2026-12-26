@@ -47,6 +47,52 @@ test('a matching MCP response without an observed downstream request cannot pass
   })
 })
 
+test('ten prompt turns require one handle and the exact original, middle and recent history', async () => {
+  for (const fault of ['none', 'lost-first', 'lost-middle', 'duplicate-last', 'changed-session']) {
+    await withScratch(({ root, cwd }) => {
+      let run
+      const provider = { begin: (_, plan) => (run = { ...plan, calls: 0 }) }
+      const suite = makeScenario('codex', 'long-conversation', root, cwd, provider)
+      const tools = new Map(['acp_prompt', 'acp_close'].map(name => [name, { name }]))
+      const messages = []
+      let step = suite.next([{ role: 'user', content: suite.prompt }], tools)
+      const respond = output => {
+        step = suite.next([{ type: 'function_call_output', call_id: step.id, output }], tools)
+      }
+      for (let i = 0; i < 10; i++) {
+        assert.equal(step.name, 'acp_prompt')
+        assert.equal(step.args.session, i === 0 ? undefined : 'current')
+        if (i === 9) {
+          if (fault === 'lost-first') messages.splice(0, 2)
+          if (fault === 'lost-middle') messages.splice(8, 2)
+          if (fault === 'duplicate-last') messages.push(...messages.slice(-2))
+        }
+        messages.push({ role: 'user', content: step.args.prompt })
+        const text = run.inspect({ messages }, ++run.calls).delta.content
+        messages.push({ role: 'assistant', content: text })
+        const session = i === 9 && fault === 'changed-session' ? 'other' : 'current'
+        respond({ session, text, stopReason: 'end_turn' })
+      }
+      if (fault !== 'none') {
+        assert.equal(step.done, 'TEST_FAILED')
+        assert.equal(suite.report(step.done, 11).error,
+          fault === 'changed-session' ? 'SESSION_CHANGED' : 'UNEXPECTED_HISTORY')
+        return
+      }
+      assert.equal(step.name, 'acp_close')
+      assert.equal(step.args.session, 'current')
+      respond({ closed: true })
+      assert.equal(step.name, 'acp_prompt')
+      assert.equal(step.args.session, 'current')
+      respond('SESSION_NOT_FOUND')
+      const report = suite.report(step.done, 13)
+      assert.ok(report.ok)
+      assert.equal(report.verified, 12)
+      assert.equal(report.downstream, 10)
+    })
+  }
+})
+
 test('workspace grants cover only the synthetic source and the fixed check', () => {
   const file = { '*': 'deny', 'last.mjs': 'allow' }
   assert.deepEqual(workspaceGrants(), {

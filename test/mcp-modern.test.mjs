@@ -18,11 +18,11 @@ const meta = {
 const peer = fileURLToPath(new URL('./support/mcp-agent.mjs', import.meta.url))
 const accept = { action: 'accept', content: { allow: true } }
 
-function exercise(check, timeout = '4000') {
+function exercise(check, timeout = '4000', flags = []) {
   return withScratch(async opts => {
     await writeFile(join(opts.cwd, 'sample.txt'), 'test')
     const proc = launch([process.execPath, cli, 'mcp', '--timeout-ms', timeout,
-      '--permission', 'ask', '--', process.execPath, peer], opts)
+      '--permission', 'ask', ...flags, '--', process.execPath, peer], opts)
     const input = readFrames(proc.child.stdout)
     const send = data => writeFrame(proc.child.stdin, { jsonrpc: '2.0', ...data })
     const call = async (id, extra = {}) => {
@@ -97,6 +97,16 @@ test('form capability must be declared and approvals expire with the pending tur
     assert.equal((await call(3, resume(accept))).error.code, -32602)
     assert.ok(!(await events()).includes('allowed'))
   }, '850'))
+
+test('a separate approval deadline reclaims an abandoned form before the full turn timeout', () =>
+  exercise(async ({ call, start, events }) => {
+    const resume = await start(1)
+    await delay(650)
+    assert.equal((await call(2, resume(accept))).error.code, -32602)
+    assert.ok(!(await events()).includes('allowed'))
+    const second = await start(3)
+    assert.equal((await call(4, second(accept))).result.structuredContent.text, 'allowed')
+  }, '10000', ['--approval-timeout-ms', '400']))
 
 test('abandoning a modern form never sends an unsolicited second result', () =>
   exercise(async ({ call, start, send, events }) => {

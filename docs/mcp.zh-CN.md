@@ -2,9 +2,9 @@
 
 [返回中文首页](../README.zh-CN.md) · [English and protocol reference](mcp.md) · [两轮对话的完整参数](diagrams.md)
 
-先确认在解压目录运行 `node bin/acp-compat demo --mcp` 能看到 `MCP offline demo passed`。接下来只选你用的那一款。
+先在解压目录运行 `node bin/acp-compat check`。第一行出现 `acp-compat check PASS · 自检通过` 后，再选你用的那款助手。
 
-[Claude Code](#claude-code) · [Codex CLI](#codex-cli) · [ZCode CLI](#zcode-cli) · [免登录检查](#免登录检查单个客户端) · [换成 OpenCode](#换成-opencode) · [排错](#常见问题)
+[Claude Code](#claude-code) · [Codex CLI](#codex-cli) · [ZCode CLI](#zcode-cli) · [免登录检查](#免登录检查单个客户端) · [换成 OpenCode](#换成-opencode) · [逐次审批](#逐次审批) · [断流与恢复](#断流与恢复) · [排错](#常见问题)
 
 ## 先读这一段
 
@@ -14,6 +14,8 @@
 - 遇到 `command not found`，先重新打开终端，回到解压目录，运行 `command -v codex` 等命令检查系统搜索路径（PATH）。如果没有输出，按下方对应的官方说明安装 CLI，或使用已确认的可执行文件完整路径。桌面应用和终端命令可以分别安装。
 
 ## 只查看配置
+
+想先定位问题，可以在项目目录运行 `node bin/acp-compat check --client codex`，把 `codex` 换成你用的客户端名。它查找命令和部分 macOS 应用内置入口，在内存中预生成配置，不会启动客户端。`bundled` 表示找到了应用内置文件，终端仍可能缺少该命令。Windows 请使用可直接启动的 `.exe`，或把脚本作为参数传给可信的 `node.exe`。
 
 想手动合并时，在终端选一行执行。下面的命令只打印样例配置，工作目录默认是当前目录。临时试用可直接跳到下一节，那里会专门创建一个空的工作区。
 
@@ -131,7 +133,25 @@ node bin/acp-compat config --client zcode --cwd "$zcode_demo/work" --sample > "$
 
 ## 免登录检查单个客户端
 
-这是可选的兼容性测试，适用于配有 `sandbox-exec` 的 Apple Silicon Mac。它用临时配置和本机模拟的模型响应驱动**真实客户端**，不会调用云端模型。无需 OpenCode 或另外两个客户端。该检查限定 CLI 版本和安装路径，普通接入不要求这些特定版本。
+以下两种实测适用于有 `sandbox-exec` 的 Apple 芯片 Mac。它们用临时目录和本机模拟回复驱动真实 CLI，无需登录。固定版本只用于复现这些测试。其他版本也可先按首页的普通自检和配置步骤接入。
+
+**已安装 OpenCode 1.19.6 和表中一款 CLI**
+
+```sh
+node bin/acp-compat check --client codex --exercise
+```
+
+把 `codex` 换成 `claude` 或 `zcode` 即可测试另一端。看到 `Exercise PASS`，表示多轮对话、断流后旧会话失效、新会话恢复和读取审批都符合预期。Claude Code 和 Codex 分别验证同意与拒绝，ZCode 验证无表单时拒绝。仅测试隔离配置，不读取你日常的登录状态。请单独执行这条命令，不要附加 `--cwd` 或 Agent 命令。
+
+测试默认使用 `/opt/homebrew/bin/opencode`。如果你的命令位置不同，先用 `command -v` 确认路径指向可信版本，再临时指定。例如下面这条只对当次命令生效。
+
+```sh
+ACP_LAB_CODEX="$(command -v codex)" ACP_LAB_OPENCODE="$(command -v opencode)" node bin/acp-compat check --client codex --exercise
+```
+
+**只装了一款客户端，尚未安装 OpenCode**
+
+可以让该客户端连接内置样例，检查两轮对话、关闭和旧会话失效。
 
 ```sh
 node lab/clients/sample.mjs --help
@@ -167,15 +187,71 @@ ACP_LAB_ZCODE_NODE="$(command -v node)" node lab/clients/sample.mjs --caller zco
 
 1. 先[安装 OpenCode](https://opencode.ai/docs/)，按[官方 ACP 说明](https://opencode.ai/docs/acp/)准备模型、登录和权限。真实 Agent 可以访问自身获准的文件、网络和凭据。`--cwd` 只选择工作目录。先使用空目录和受限的 Agent 配置。
 2. 在 acp-compat 目录中运行 `node bin/acp-compat doctor --json -- opencode acp`。看到 `"agentFound":true` 再继续。`"agentStarted":false` 是预期结果。
-3. 在下方把 `codex` 改成自己的客户端名（`claude`、`codex` 或 `zcode`）。`mkdir -p` 会复用已有目录，请先确认练习目录为空。如果已有可信目录，可以略过第一行，并把第二行的路径改成那个目录。
+3. macOS 用户还可以用以下命令验证 ACP 握手及新建会话。它在临时目录启动可信 Agent，不发送模型提示。其他系统跳到下一步。
+
+```sh
+node bin/acp-compat check -- opencode acp
+```
+
+4. 在下方把 `codex` 改成自己的客户端名（`claude`、`codex` 或 `zcode`）。`mkdir -p` 会复用已有目录，请先确认练习目录为空。如果已有可信目录，可以略过第一行，并把第二行的路径改成那个目录。
 
 ```sh
 mkdir -p "./example-project"
 node bin/acp-compat config --client codex --cwd "./example-project" -- opencode acp
 ```
 
-4. 按上面对应客户端的「长期使用」说明合并输出。只想继续临时试用时，重新执行该客户端的临时配置步骤，把其中从 `--cwd` 到 `--sample` 的部分换成 `--cwd "./example-project" -- opencode acp`，保留原来的 `>` 和后续部分。临时 HOME 下的 Agent 也需要能访问自己的模型配置。
-5. 重新启动选定的客户端，发送「请通过 acp_prompt 让 OpenCode 只回复一句问候，不访问文件、不运行命令，收到后用 acp_close 关闭会话」。检查实际工具记录。真实模型可能产生费用。
+5. 按对应客户端的「长期使用」说明合并输出。想继续临时试用，重新执行该客户端的临时配置步骤，把其中从 `--cwd` 到 `--sample` 的部分换成 `--cwd "./example-project" -- opencode acp`，保留原来的 `>` 和后续部分。临时 HOME 下的 Agent 也需要能访问自己的模型配置。
+6. 重新启动选定的客户端，发送「请通过 acp_prompt 让 OpenCode 只回复一句问候，不访问文件、不运行命令，收到后用 acp_close 关闭会话」。检查实际工具记录。真实模型可能产生费用。
+
+## 逐次审批
+
+外层助手可能先让你同意调用 `acp_prompt`。调用后，Agent 还可能通过 ACP 申请读文件、改文件或执行命令。下面只控制这第二层请求。**已在 Agent 内授权的操作可能直接执行。** 工作目录无法限制程序权限，只接入你信任的 Agent。
+
+| 桥接器参数 | 收到 Agent 的权限请求后 |
+| --- | --- |
+| `--permission deny`（默认） | 拒绝请求。 |
+| `--permission ask` | 可确认读取工作区内的一个普通文件。 |
+| `--permission ask-tools` | 可确认单文件读取、新建和修改。执行命令还要逐条用 `--allow-command` 列出。 |
+
+**先在练习目录测试拒绝。** 在单独的 OpenCode 测试配置里，让 Agent 对读、改和命令都主动询问。下面是本次使用的[权限设置](https://opencode.ai/docs/permissions/)示例，请保留自己的日常配置。
+
+```json
+{
+  "permission": {
+    "*": "deny",
+    "read": "ask",
+    "edit": "ask",
+    "bash": "ask"
+  }
+}
+```
+
+准备一个只含测试文字的 `sample.txt`，再按下面的示例重新生成配置，替换临时配置里的对应条目。只需要读文件时，改用 `--permission ask` 并去掉 `--allow-command` 和它后面的命令字符串。
+
+```sh
+node bin/acp-compat config --client codex --cwd "./example-project" --permission ask-tools --allow-command "node verify.mjs" -- opencode acp
+```
+
+1. 重新启动测试客户端，让它通过 `acp_prompt` 请求读取 `sample.txt`。核对相对路径，第一次先拒绝。若 Agent 发出了审批请求，应返回 `PERMISSION_DENIED`。新开一次会话再试同意。文件内容可能会发给模型。
+2. 尝试让 Agent 修改测试文字。先读再改需要分别批准。写入表单只显示路径、动作和修改前后的字节数，**不展示文件正文或完整差异**。拿不准就拒绝，已发生的操作不会自动撤回。
+3. 命令示例只适用于工作区根目录内已有、经你检查的 `verify.mjs`。`--allow-command` 只将整条命令列入可询问的清单，每次执行仍需确认。最多 16 条，不支持通配符、管道和组合命令。脚本本身也能修改文件。
+
+只有明确同意才会放行一次。文件路径越界、隐藏文件、链接、目标变化、相互冲突的更新都可能导致拒绝。ZCode CLI 0.18.4 实测没有提供表单，四类请求均被拒绝。每个表单默认等 30 秒，整轮默认限时 60 秒，先到的上限生效。需要时在 `--` 前设置 `--approval-timeout-ms 45000 --timeout-ms 90000`。详见[安全说明](../SECURITY.md)。
+
+## 断流与恢复
+
+`check` 的 `SSE samples PASS` 表示本地样例通过。实际连接要看 `SSE auto ON/OFF`，桌面客户端启动服务时的环境还可能与终端不同。`config --sample` 固定关闭流检查。
+
+| 参数 | 适用范围 |
+| --- | --- |
+| `--stream auto`（MCP 默认） | 只自动处理[满足条件的内联配置](behavior.md#检查模型流)，地址为 `http://127.0.0.1:端口`。只写在 Agent 配置文件里、远程 HTTPS 或其他不匹配的配置会跳过检查。 |
+| `--stream required` | 强制校验，也允许符合条件的 HTTPS 地址。模型请求与授权头会经过本机转发。缺少兼容配置时返回 `STREAM_CONFIG`，不会启动本轮 Agent。等同于 `--fix stream`。 |
+| `--stream off` | 关闭模型流检查，保留取消和空回复检查。 |
+
+只在确认环境匹配并信任本机转发后，才在生成配置的 `-- opencode acp` 前加入 `--stream required`。可先运行 `node bin/acp-compat check --stream required` 检查当前环境配置。它不会连接服务器验证网络，也不会替你改配置。
+
+遇到停止、超时、`STREAM_INTERRUPTED` 或 `STREAM_UNVERIFIED`，先核对磁盘和执行记录，再省略 `session` 发起新请求，只处理剩余部分。桥接器不会自动重放。例如测试命令已经执行，只是最后一段回复断了，就先查看现有结果，避免再跑一次。客户端若没有把停止通知传给桥接器，待审批请求可能等到审批时限才会释放。
+
 ## 撤销接入
 
 - **临时试用** 退出刚启动的客户端即可。重试或关闭终端前，可运行 `echo "$claude_demo"`、`echo "$codex_demo"` 或 `echo "$zcode_demo"` 查看本次创建的目录。里面可能有登录信息，请留在本机，核对无误后可删除本次的临时目录。
@@ -192,7 +268,12 @@ node bin/acp-compat config --client codex --cwd "./example-project" -- opencode 
 | `USAGE` | 检查客户端名、参数顺序和 `--` 分隔符。`--sample` 与真实 Agent 命令二选一。 |
 | 运行 `mcp` 后没有输出 | 服务正在等待客户端消息。按 Ctrl+C 退出，手动试用请执行 `demo --mcp`。 |
 | 配置已启用却没有工具 | 检查是否加载了正确配置、路径是否仍有效，重启刚才的客户端，再查看工具列表。 |
-| `PERMISSION_DENIED` | 检查 Agent 权限和客户端是否支持表单。宿主同意调用工具后，Agent 自己还可能请求审批。 |
-| 超时、停止、断流、`SESSION_NOT_FOUND` | 先检查已经发生的文件或命令操作。省略 `session` 新开一轮，只交代剩余任务，避免重复执行。 |
+| `CLIENT_NOT_FOUND` / `EXERCISE_FAILED` | 先看提示中的指定版本、程序位置变量和失败步骤。对照[免登录检查](#免登录检查单个客户端)，确认实际安装的 CLI 和 OpenCode。 |
+| `EXERCISE_UNAVAILABLE` / `SANDBOX_UNAVAILABLE` | 先用不带额外参数的 `check`。按[客户端指南](#先读这一段)选择临时接入方式。 |
+| `PERMISSION_DENIED` | 检查 Agent 是否提出具体操作，客户端是否支持表单，目标或命令是否符合[审批条件](#逐次审批)。 |
+| `INVALID_COMMAND` | 选用 `ask-tools`，按条传完整的简单命令，避免通配符、管道、拼接和相对上级路径。 |
+| `APPROVAL_TIMEOUT` | 表单已过期。检查已发生的操作，开新会话重新提出剩余需求。 |
+| `STREAM_CONFIG` / `STREAM_BIND` | 检查内联配置和本机端口，见[断流与恢复](#断流与恢复)。 |
+| 超时、停止、断流、`SESSION_NOT_FOUND` | 先检查文件或命令是否已经执行。省略 `session` 新开一轮，避免重复执行。 |
 
-桥接器默认拒绝收到的 ACP 审批请求。`--permission ask` 仅允许支持表单的助手单次确认一个已校验文件的读取。批准后文件内容可能发给模型。已获授权的 Agent 可能自行操作。实测 ZCode CLI 0.18.4 未提供表单时，读取请求被拒绝。文件写入和命令执行的 ACP 请求仍会被拒绝。详见[权限与恢复](mcp.md#permissions-and-data)及[安全说明](../SECURITY.md)。
+[协议与参数](mcp.md#tool-contract) · [安全说明](../SECURITY.md)

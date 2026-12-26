@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 · 2026-12-26
+
+- Run `node bin/acp-compat check` or open `check.command` on macOS and `check.cmd` on Windows. The offline check exercises a full MCP conversation, cancellation and stream decoding. It reports whether the invoking environment qualifies for live verification.
+- Add `--client codex --exercise` to run a pinned CLI and OpenCode in a disposable Apple silicon macOS sandbox. Claude Code and ZCode are also supported. See [client checks](lab/clients/README.md).
+- Verify eligible inline loopback SSE providers automatically in MCP. Use `--stream required` to enforce verification or `--stream off` to disable it. Supported HTTPS endpoints require explicit opt-in. A detected interruption retires the session, withdraws pending decisions and blocks replay. [Recovery guide](docs/mcp.md#stop-and-recover).
+- Keep default denial and read-only forms. Opt into `--permission ask-tools` for one-time single-file changes and exact commands listed with `--allow-command`. Each form expires after 30 seconds by default. [Approval guide](docs/mcp.md#optional-file-approval).
+- Cover ten-turn histories, simultaneous approvals, cancellation and a stream cut after command execution. Fix client-specific lab path handling and native Windows executable lookup. Run the portable suite on Linux, macOS and Windows with Node.js 20 and 24.
+- Verify [71 release observations](lab/clients/README.md#release-matrix) against the shipped runtime. These include 66 cases using installed CLI clients and five using a synthetic MCP client.
+
 ## 0.3.1 · 2026-12-26
 
 - Walk through downloading, opening a terminal, checking Node.js and verifying the offline demo in [English](README.md) and [简体中文](README.zh-CN.md).

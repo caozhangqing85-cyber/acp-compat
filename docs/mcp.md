@@ -4,7 +4,7 @@
 
 ## Choose a client
 
-First run `node bin/acp-compat demo --mcp` from the extracted project. Look for `MCP offline demo passed`. Then choose [Claude Code](#claude-code), [Codex CLI](#codex-cli) or [ZCode CLI](#zcode-cli).
+First run `node bin/acp-compat check` from the extracted project. Look for `acp-compat check PASS · 自检通过`. Then choose [Claude Code](#claude-code), [Codex CLI](#codex-cli) or [ZCode CLI](#zcode-cli). Jump to [one-time approvals](#optional-file-approval) or [stream checks and troubleshooting](#stop-and-recover).
 
 These temporary configurations use a macOS or Linux shell. Stay in the project root and use one terminal throughout. Copy a whole block, including the `&&` operators. On Windows, use the client documentation for configuration locations and syntax. The profile commands below are not PowerShell commands.
 
@@ -14,7 +14,9 @@ These temporary configurations use a macOS or Linux shell. Stay in the project r
 
 ### Preview a configuration
 
-For manual setup, run one of the following commands. The sample will use the current working directory. Skip ahead for a temporary trial with a dedicated empty workspace.
+Run `node bin/acp-compat check --client codex`, substituting your client's name. This only looks for an executable and generates a configuration in memory. On macOS, `bundled` means a CLI file was found inside an application. Its name may still be absent from `PATH`. On Windows, use a native `.exe` or give the script to a trusted `node.exe` as an argument.
+
+For manual setup, print one of the samples below. The working directory defaults to the current directory. Skip ahead for a temporary trial with a dedicated empty workspace.
 
 | Client | Print sample configuration |
 | --- | --- |
@@ -124,7 +126,25 @@ Expand the tool history. Check the first `text` is `Saved` with a session handle
 
 ### Check one client offline
 
-Optional, for Apple silicon Macs with `sandbox-exec` and a matching CLI build. A local scripted model drives the installed client in a temporary profile. No hosted model, OpenCode or second client is needed. These specific versions apply only to this test.
+Both tests in this section use Apple silicon macOS, `sandbox-exec`, temporary profiles and local scripted replies. The pinned versions below are for reproducing tests. Normal setup can use other builds.
+
+**With OpenCode 1.19.6 and one of the listed CLIs**
+
+```sh
+node bin/acp-compat check --client codex --exercise
+```
+
+Substitute `claude` or `zcode` as needed. `Exercise PASS` confirms multi-turn conversation, recovery from a truncated reply and a read approval check. Claude Code and Codex exercise acceptance and refusal. The tested ZCode build exercises refusal when no form is available. The test runs the actual client and OpenCode without signing in. Use this command on its own without a custom workspace or agent command.
+
+OpenCode defaults to `/opt/homebrew/bin/opencode`. If your programs are elsewhere, check that `command -v` finds the trusted builds before supplying temporary overrides.
+
+```sh
+ACP_LAB_CODEX="$(command -v codex)" ACP_LAB_OPENCODE="$(command -v opencode)" node bin/acp-compat check --client codex --exercise
+```
+
+**With one CLI and the bundled sample**
+
+This smaller test needs only your client. It checks two turns, closing the session and rejecting the old handle.
 
 ```sh
 node lab/clients/sample.mjs --help
@@ -158,30 +178,50 @@ ACP_LAB_ZCODE_NODE="$(command -v node)" node lab/clients/sample.mjs --caller zco
 
 1. [Install OpenCode](https://opencode.ai/docs/) and check its [ACP setup](https://opencode.ai/docs/acp/). Choose a trusted agent and limit its permissions. A working directory cannot confine an agent's access to files, credentials or the network.
 2. Run `node bin/acp-compat doctor --json -- opencode acp` and check for `"agentFound":true`. This only tests executable discovery. `"agentStarted":false` is expected.
-3. Substitute `claude` or `zcode` for `codex` if needed. `mkdir -p` reuses an existing directory. Check it is empty and safe to use, or skip that line and provide an existing trusted path.
+3. On macOS you can also start the trusted executable in a temporary sandbox to test the ACP handshake and create an empty session. This sends no model prompts. Elsewhere, continue to step 4.
+
+```sh
+node bin/acp-compat check -- opencode acp
+```
+
+4. Substitute `claude` or `zcode` for `codex` if needed. `mkdir -p` reuses an existing directory. Check it is empty and safe to use, or skip that line and provide an existing trusted path.
 
 ```sh
 mkdir -p "./example-project"
 node bin/acp-compat config --client codex --cwd "./example-project" -- opencode acp
 ```
 
-4. Merge just the new entry as described for your client. For another temporary test, replace the part from `--cwd` through `--sample` in its startup block with `--cwd "./example-project" -- opencode acp`. Keep the redirection and following commands intact. A temporary home may need its own model setup.
-5. Restart that client. Ask it to use `acp_prompt` to send OpenCode a request for a greeting without reading files or running commands, then close the session with `acp_close`. Inspect the tool history. A real model can incur charges.
+5. Merge just the new entry as described for your client. For another temporary test, replace the part from `--cwd` through `--sample` in its startup block with `--cwd "./example-project" -- opencode acp`. Keep the redirection and following commands intact. A temporary home may need its own model setup.
+6. Restart that client. Ask it to use `acp_prompt` to send OpenCode a request for a greeting without reading files or running commands, then close the session with `acp_close`. Inspect the tool history. A real model can incur charges.
 
 ### Optional file approval
 
-To test a one-time read, put disposable text in a new `sample.txt` inside the practice folder. An example OpenCode policy for a **new** test profile is below. Check your agent version and any project overrides.
+Your assistant may ask to call `acp_prompt`. The agent may then request a specific action over ACP. The settings below control those ACP requests. **An agent that already has permission may act without a form.** Use a trusted agent with a restricted [permission policy](https://opencode.ai/docs/permissions/).
+
+To try it, place disposable text in `sample.txt` in the practice folder. Use a separate OpenCode test profile and check for project overrides. This example asks about each read, edit and shell command.
 
 ```json
 {
   "permission": {
     "*": "deny",
-    "read": "ask"
+    "read": "ask",
+    "edit": "ask",
+    "bash": "ask"
   }
 }
 ```
 
-Add `--permission ask` before `-- opencode acp` and regenerate the configuration. Reload it and ask your assistant to use `acp_prompt` to read `sample.txt`. Inspect the requested filename in the host form. A decline or an unavailable form must produce `PERMISSION_DENIED` if the agent requested permission. ZCode CLI 0.18.4 advertised no form support in our test. If a read succeeds without a form, verify the agent's policy. It may have read without asking.
+Regenerate the configuration, replace the entry in the temporary profile and restart your test client. For read-only approval, use `--permission ask` and remove both `--allow-command` and the command string.
+
+```sh
+node bin/acp-compat config --client codex --cwd "./example-project" --permission ask-tools --allow-command "node verify.mjs" -- opencode acp
+```
+
+1. Ask the assistant to use `acp_prompt` to read `sample.txt`. Decline first. If an ACP request reached the bridge, expect `PERMISSION_DENIED`. Start a fresh session to try acceptance. Approved content may go to the agent's model.
+2. Try changing a word. Reading then editing takes two decisions when both require permission. The write form shows the path, operation and byte counts. It omits the file contents and full diff. Decline if you need more information.
+3. Only try the example command with a reviewed `verify.mjs` in the workspace root. A listed command still needs confirmation every time. Scripts can change files.
+
+ZCode CLI 0.18.4 did not offer forms in the test. The bridge declined all four kinds of requests. See [permissions and data](#permissions-and-data) for limits.
 
 ### Undo setup
 
@@ -210,9 +250,11 @@ Only visible text for the active ACP session is accumulated. A successful result
 | `--cwd DIR` | Current directory, resolved once at launch. Use a separate trusted workspace. |
 | `--timeout-ms N` | 60,000 ms for the entire turn, including startup and approval. Range 100–600,000. |
 | `--idle-ms N` | 600,000 ms between turns. Range 100–3,600,000. |
-| `--permission deny` | Decline every ACP permission request. `ask` enables eligible one-time read forms only. |
+| `--permission deny` | Decline ACP requests by default. `ask` enables single-file reads. `ask-tools` adds create, edit and eligible commands. |
+| `--allow-command "node verify.mjs"` | Name one exact command to consider in `ask-tools`. Repeat for up to 16. |
+| `--approval-timeout-ms N` | 30,000 ms per form. Range 100–600,000. The overall turn deadline still applies. |
 | `--pass-env KEY` | Repeat to forward specific environment variable names present in the server. The generator emits names only. |
-| `--fix stream` | Optional SSE verification. `cancel` and `empty` are always on for MCP. |
+| `--stream auto` | Check eligible loopback SSE streams. `required` enforces verification. `off` disables it. `cancel` and `empty` are always on for MCP. |
 | Sessions | Four live or closing agents per server. One turn at a time per handle. |
 | Payloads | Nonblank text up to 32,768 Unicode code points. At most 128 KiB of answer text. Incoming MCP frames are limited to 1 MiB. |
 
@@ -222,7 +264,11 @@ The generator allows 15 extra seconds in the Codex and ZCode host timeouts. A ho
 
 The bridge does not implement client file or terminal callbacks and does not pass the host's MCP servers to the agent. It starts the selected executable directly without a shell. The MCP child gets a [limited environment](../src/mcp-sessions.mjs), including home, executable search paths, XDG directories, certificate settings and selected agent configuration variables. Inline configurations may contain credentials. `--pass-env` is opt-in and does not fetch variables withheld by the host.
 
-A valid `ask` request must identify one regular file in the workspace and exactly one `allow_once` choice. Hidden paths, path traversal, symlinks, hard links, conflicting tool updates, file replacement during approval, commands and edits are declined. The bridge checks the file identity before and after the form. Only a positive action with `allow: true` can approve it. At most eight requests per turn are considered, one at a time. The agent itself performs the read after approval. These checks cannot constrain a malicious or already-authorized program.
+A valid request must have exactly one `allow_once` choice. Only a positive action with `allow: true` can approve it. At most eight requests per turn are considered, one at a time. The agent performs the operation. A working directory and approval checks cannot confine an untrusted or already-authorized agent.
+
+- `ask` permits a form for one regular workspace file. Hidden paths, traversal, links, conflicting updates or a changed file identity cause refusal.
+- `ask-tools` also accepts a single ACP edit with one bounded text diff and a consistent target. The bridge checks the directory and target metadata again after approval. It checks the claimed old size without opening the file. The agent can still observe changes after the check.
+- Commands need the workspace root and an exact match to a launch-time candidate. Patterns, quoting, pipes, command chains and parent paths are unsupported. The bridge neither parses a shell script nor evaluates what a permitted program does.
 
 For MCP 2025-06-18 and 2025-11-25 the client may offer an [elicitation form](https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation). The 2026-07-28 protocol uses [multi round-trip requests](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr). The second `tools/call` resumes one pending approval, with a new RPC ID, the same tool arguments and a one-use random state tied to the current connection. The retry must repeat the client name and version and declare form support again. The original ACP prompt stays paused and is never sent twice. Older clients can use the tools with default denial.
 
@@ -230,7 +276,15 @@ For MCP 2025-06-18 and 2025-11-25 the client may offer an [elicitation form](htt
 
 Use the client's Stop action during a turn. When a cancellation notification reaches the server, it tries to notify the agent and shuts down the affected process. `acp_close` is for idle sessions. Closing stdin or sending a normal termination signal cleans up the server's remaining children. On Unix the bridge manages an owned process group. Detached helpers can outlive that group. A close does not delete agent-managed history or undo an edit.
 
-ACP alone cannot always distinguish a short answer from a broken model stream. `--fix stream` requires one supported inline OpenAI-compatible SSE provider, as shown in the [stream configuration example](behavior.md#检查模型流). Model requests and authorization headers then pass through a temporary loopback relay. Leave it off for other providers. Do not assume automatic reconnect, replay or continuation of interrupted text.
+Clients can stop without forwarding cancellation. In the [Codex interruption test](../lab/clients/interrupt-results.json), a late acceptance never executed the command. A 3.5-second approval deadline released the abandoned session before the 30-second turn deadline. The normal defaults are 30 and 60 seconds respectively.
+
+ACP alone cannot always distinguish a short answer from a broken model stream. `SSE samples PASS` tests the decoder. `SSE auto ON` describes the environment of that terminal. The MCP host can supply a different environment. Sample configurations always disable live verification.
+
+- `--stream auto` checks one inline OpenAI-compatible Chat Completions SSE provider at `http://127.0.0.1:PORT`. See the [inline configuration example](behavior.md#检查模型流). Settings stored only on disk, remote HTTPS and incompatible providers are skipped.
+- `--stream required` (also `--fix stream`) enforces verification and accepts eligible HTTPS endpoints. The model request and authorization headers pass through a temporary loopback relay. Use only where you trust that process. Run `node bin/acp-compat check --stream required` first to validate the environment without contacting the provider. Add the flag before `-- opencode acp` in the generated configuration command. Unsupported settings fail with `STREAM_CONFIG` before starting the agent.
+- `--stream off` disables stream verification. Cancellation and empty-turn checks stay on.
+
+After interruption, inspect disk changes and command records. Omit `session` to start fresh and request only the remaining work. The bridge does not replay the failed prompt or resume partial text automatically.
 
 | Startup or tool error | Next action |
 | --- | --- |
@@ -243,9 +297,13 @@ ACP alone cannot always distinguish a short answer from a broken model stream. `
 | `SPAWN_FAILED` | Run `doctor --json -- PROGRAM acp` and regenerate the entry using the installed agent. |
 | `SESSION_LIMIT` / `SESSION_BUSY` | Close idle handles or wait for the ongoing turn. |
 | `SESSION_NOT_FOUND` | Start a new session. Handles are local to one server process. |
-| `PERMISSION_DENIED` | Check the agent policy and client form support. The failed handle is retired. |
-| `STREAM_CONFIG` / `STREAM_BIND` | Verify the single provider and local listener, or remove `--fix stream`. |
-| `TIMEOUT` / `STREAM_INTERRUPTED` / `AGENT_EXIT` | Check what actually ran before sending a new task. |
+| `CLIENT_NOT_FOUND` / `EXERCISE_FAILED` | Check the required versions, path overrides and the failed stage in [the client test](#check-one-client-offline). |
+| `EXERCISE_UNAVAILABLE` / `SANDBOX_UNAVAILABLE` | Use plain `check` and the manual setup for your platform. |
+| `PERMISSION_DENIED` | Check agent policy, form support, target and exact command. The failed handle is retired. |
+| `INVALID_COMMAND` | Use `ask-tools` and one simple, exact command per option. |
+| `APPROVAL_TIMEOUT` | The request expired. Inspect earlier effects before starting a fresh session. |
+| `STREAM_CONFIG` / `STREAM_BIND` | Verify the single inline provider, headers and loopback port. |
+| `TIMEOUT` / `STREAM_INTERRUPTED` / `STREAM_UNVERIFIED` / `AGENT_EXIT` | Check what actually ran before sending a new task. |
 | `NO_VISIBLE_OUTPUT` / `INCOMPLETE_TURN` / `OUTPUT_LIMIT` | Inspect any tool effects and request a smaller, explicit text answer in a new session. |
 
 See the [ACP prompt-turn contract](https://agentclientprotocol.com/protocol/v1/prompt-turn), [MCP lifecycle](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle) and [security notes](../SECURITY.md).

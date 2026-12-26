@@ -10,7 +10,7 @@ The bridge runs locally over stdio. It exposes two MCP tools, `acp_prompt` and `
 
 ## First run
 
-**Stop after step 3 for a complete offline demo.** You can skip `npm install`, accounts, API keys and other coding assistants.
+**Steps 1–3 give you a working offline check.** No `npm install`, account, API key or other coding assistant is required.
 
 ### 1. Download and extract
 
@@ -20,8 +20,10 @@ Already extracted the files? Go to step 2.
 2. Click the green **Code** button above the file list and choose **Download ZIP**.
 3. Extract the ZIP. Open `acp-compat-main` and look for `package.json` and `bin` in the same folder.
 
-- For a fixed version, open **Releases → v0.3.1 → Assets**, extract `acp-compat-0.3.1.tgz` and open `package`.
+- For a fixed version, open **Releases → v0.4.0 → Assets**, extract `acp-compat-0.4.0.tgz` and open `package`.
 - If you cloned with Git, open `acp-compat`.
+
+**Already have Node.js 20+?** Double-click `check.command` on macOS or `check.cmd` on Windows. These files run only the offline check in step 3. If your system blocks the launcher, keep the protection in place and follow the terminal steps below.
 
 ### 2. Open a terminal in that folder
 
@@ -42,9 +44,21 @@ Look for `v20` or a higher major version. If Node is missing or older, [install 
 node bin/acp-compat --version
 ```
 
-This release prints `0.3.1`. If you see `Cannot find module`, check that you extracted the archive and opened the folder containing `bin`.
+This release prints `0.4.0`. If you see `Cannot find module`, check that you extracted the archive and opened the folder containing `bin`.
 
-### 3. Run the offline demo
+### 3. Check your setup
+
+```sh
+node bin/acp-compat check
+```
+
+Look for **`acp-compat check PASS · 自检通过`** on the first line. The check runs two MCP turns, closes the session, verifies that the old handle fails and blocks a late approval after cancellation. It also generates all three configurations in memory. Your settings stay untouched.
+
+- `SSE samples PASS` means the decoder distinguished complete and truncated samples.
+- `SSE auto OFF` is normal on a fresh install. Your terminal has no eligible inline provider. See [when live stream checks apply](docs/mcp.md#stop-and-recover).
+- For `FAIL`, follow the last line or look up the code in [troubleshooting](docs/mcp.md#stop-and-recover).
+
+**Optional** · See what each tool call returns with this command.
 
 ```sh
 node bin/acp-compat demo --mcp
@@ -63,7 +77,9 @@ The demo starts a real MCP server and a bundled sample agent. The second turn re
 
 ## 4. Connect one assistant
 
-Check the client you use. The temporary startup blocks use a macOS or Linux shell. Paste each whole block into the same terminal and keep the temporary file paths. On Windows, [print the settings](docs/mcp.md#preview-a-configuration) and use your client’s manual configuration steps. The assistant can use a paid model account.
+Choose one client below. Already have an Apple silicon Mac, a client and OpenCode? Try `node bin/acp-compat check --client codex --exercise` first. Substitute `claude` or `zcode` as appropriate. This [isolated test](docs/mcp.md#check-one-client-offline) uses specific builds and local fixtures without signing in.
+
+The temporary startup commands use a macOS or Linux shell. Paste each block into the same terminal. On Windows, [print the settings](docs/mcp.md#preview-a-configuration) and follow your client's manual setup. Normal chat can use a paid model account.
 
 | Client | Check first | Next step |
 | --- | --- | --- |
@@ -71,9 +87,9 @@ Check the client you use. The temporary startup blocks use a macOS or Linux shel
 | Codex CLI | `codex --version` | [List servers and try a separate profile](docs/mcp.md#codex-cli) |
 | ZCode CLI | `zcode --version` | [Check the CLI or use the macOS bundle](docs/mcp.md#zcode-cli) |
 
-If you see `command not found`, check the installation and command search path in the guide. A desktop app may not install a terminal command. `config` only prints settings. Keep the absolute paths private and regenerate after moving the files or changing Node versions.
+If you see `command not found`, try `node bin/acp-compat check --client codex` with your client's name. It checks for an executable without launching it. Some macOS applications bundle a CLI without adding it to your terminal's search path. `config` only prints settings. Keep the absolute paths private and regenerate after moving the files or changing Node versions.
 
-**After setup, paste this into your assistant's chat.** For a single-client check without signing in, see the [local test option](docs/mcp.md#check-one-client-offline).
+**After setup, paste this into your assistant's chat.**
 
 > Use the acp_compat tools. Call acp_prompt with prompt set to Remember blue. Pass the returned session to acp_prompt with prompt set to Recall. Call acp_close with that same session. Show the three tool results.
 
@@ -81,7 +97,7 @@ Look for `Saved`, `blue` and `closed: true` in the tool history. In Codex, `mcp 
 
 ## 5. Switch to OpenCode
 
-[Set up OpenCode and its model](https://opencode.ai/docs/acp/) first. The following example uses Codex on macOS or Linux. Stay in the acp-compat folder.
+[Set up OpenCode and its model](https://opencode.ai/docs/acp/) first. The following example uses Codex on macOS or Linux. Stay in the acp-compat folder. Live stream checks default to compatible local inline providers. File-based configurations alone leave them off. [Check the conditions](docs/mcp.md#stop-and-recover) before relying on them.
 
 ```sh
 node bin/acp-compat doctor --json -- opencode acp
@@ -106,24 +122,24 @@ Substitute `claude` or `zcode` for `codex` as needed. `--cwd` takes an existing 
 
 - A fresh `acp_prompt` starts one agent process. Pass the returned `session` to continue on that server.
 - `acp_close` stops an idle session. Cancellation, timeout and a failed turn retire the handle. The bridge never automatically replays a prompt.
-- `--permission ask` can request a one-time read of a single verified workspace file. Writes and shell requests through ACP stay denied.
-- `--fix stream` can detect interrupted responses for a [supported inline SSE provider](docs/behavior.md). Check for side effects before starting over.
+- ACP permission requests are declined by default. `--permission ask` lets you confirm individual reads. `--permission ask-tools` adds single-file creation and edits, plus exact commands you name with `--allow-command`. [See an approval example](docs/mcp.md#optional-file-approval).
+- `--stream auto` checks compatible inline loopback SSE providers. Use `--stream required` to stop on unsupported configurations. Check files and commands before starting a fresh session after a cut. [See recovery steps](docs/mcp.md#stop-and-recover).
 
 ## Verified clients
 
-Tested on Apple Silicon macOS with **OpenCode 1.19.6**, the installed CLIs and generated configurations. Each of the eight cases ran separately per client.
+Tested on Apple silicon macOS with **OpenCode 1.19.6**, the installed CLIs and generated configurations. Scripts answered forms through the real client interfaces. The runs used local models or scripted fixtures without hosted accounts or desktop UI interaction.
 
-| MCP client | Controlled cases | Local inference | Single-file approval |
+| MCP client | Default cases | Local inference | Read, create, edit and run commands |
 | --- | ---: | --- | --- |
-| Claude Code 2.1.347 | 8/8 | Passed | Accept and decline through the Elicitation hook |
-| Codex CLI 0.180.0-alpha.5.1 | 8/8 | Passed | Accept and decline through app-server |
-| ZCode CLI 0.18.4 | 8/8 | Passed | No form capability advertised. Read declined |
+| Claude Code 2.1.347 | 9/9 | Passed | Accept and decline via the Elicitation hook |
+| Codex CLI 0.180.0-alpha.5.1 | 9/9 | Passed | Accept and decline via app-server |
+| ZCode CLI 0.18.4 | 9/9 | Passed | No form advertised. All four requests declined |
 
-The cases cover two turns and close, denied reads, writes and commands, an interrupted stream, timeout, stopping the caller and a missing host grant. The fault tests use scripted loopback model responses. Separate CPU runs check the exact text through the tool and client. One also lets a small local model generate the tool call under a JSON schema and an explicit instruction, then generate the final reply. Approval decisions were scripted through real client interfaces. These are CLI tests, with no desktop clicks or hosted model accounts.
+- [27 default cases](lab/clients/results.json) cover two and ten turns, denied reads, writes and commands, recovery from truncation and timeouts, stopping the caller and a missing host grant. [Explicit stream checks](lab/clients/stream-results.json) repeat the fault with verification required.
+- [20 approval cases](lab/clients/form-results.json) verify actual effects, including separate decisions for a read followed by an edit. [Stopping Codex during approval](lab/clients/interrupt-results.json) left the command unexecuted even after a late acceptance. A fresh request succeeded in the same client thread after expiry.
+- [Six workspace tests](lab/clients/workspace-results.json) used narrow grants in a disposable agent policy. All three clients read a file, fixed code and ran tests. Cutting the reply after the command left exactly one execution on disk. A fresh session succeeded.
 
-In [six extra workspace tests](lab/clients/workspace-results.json) the disposable OpenCode policy allowed one source file and one fixed test command. All three callers saw the fix and test result. Interrupting the reply after the command left one execution on disk, and a fresh session succeeded. These are agent-side grants. The bridge never approved a write or a shell command.
-
-[Reproduce the runs](lab/clients/README.md) · [Bundled sample](lab/clients/sample-results.json) · [24 cases](lab/clients/results.json) · [Inference](lab/clients/inference-results.json) · [Local caller and agent](lab/clients/local-caller-results.json) · [Client approvals](lab/clients/form-results.json) · [Cancellation during approval](docs/mcp-read-results.json)
+[Reproduce](lab/clients/README.md) · [Bundled sample](lab/clients/sample-results.json) · [Local inference](lab/clients/inference-results.json) · [Local caller and agent](lab/clients/local-caller-results.json) · [Synthetic read client](docs/mcp-read-results.json)
 
 ## Use ACP directly
 

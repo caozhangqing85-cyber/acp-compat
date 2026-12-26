@@ -1,7 +1,7 @@
 // Opt-in macOS lab. The child process tree has no access to user homes,
 // normal keychains, or remote endpoints. No client settings are installed.
 import { spawn } from 'node:child_process'
-import { stage, portsReleased, runtimeSha256, version, fixes } from './stage.mjs'
+import { stage, portsReleased, runtimeSha256, version, fixes as explicitFixes } from './stage.mjs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { capture, deadline } from '../../src/process.mjs'
@@ -44,7 +44,7 @@ async function stopDuringCall(cmd, opts, flow, ports, actor) {
   }
 }
 
-async function run(caller, scenario, engine) {
+async function run(caller, scenario, engine, fixes) {
   return withScratch(async ({ root, cwd, env, signal }) => {
     stage(root)
     const home = directory(join(root, 'agent'))
@@ -72,7 +72,9 @@ async function run(caller, scenario, engine) {
       const flow = engine
         ? makeInference(caller, root, challenge, service, scenario === 'local-caller' ? localCaller(engine) : undefined)
         : makeScenario(caller, scenario, root, project, service)
-      actor = await hostMock(flow.next)
+      // The caller makes one request per planned tool call, then returns its receipt.
+      const plan = scripts[scenario] ?? workPlans[scenario]
+      actor = await hostMock(flow.next, plan ? plan.length + 1 : 2)
       const port = await unusedPort()
       let gate
       do { gate = await unusedPort() } while (port === gate)
@@ -81,7 +83,8 @@ async function run(caller, scenario, engine) {
       // environment and the host's test-specific approval settings.
       const snippet = await capture([process.execPath, join(root, 'bin', 'acp-compat'), 'config',
         '--client', caller, '--cwd', project, '--timeout-ms', scenario === 'timeout' ? '9000' : '30000',
-        '--fix', fixes.join(','), '--', opencode, 'acp', '--hostname', '127.0.0.1', '--port', String(port)],
+        ...(fixes.length ? ['--fix', fixes.join(',')] : []),
+        '--', opencode, 'acp', '--hostname', '127.0.0.1', '--port', String(port)],
       { cwd, env, signal })
       const command = callers[caller]({ root, cwd, env, url: actor.url, snippet, cfg, scenario, prompt: flow.prompt })
       const cmd = await restricted(command, root, { ports: [actor.port, service.port, port, gate] })
@@ -114,8 +117,10 @@ async function run(caller, scenario, engine) {
 async function main() {
   if (process.platform !== 'darwin' || process.arch !== 'arm64') throw new Error('MACOS_ARM64_REQUIRED')
   const str = { type: 'string' }
+  const bool = { type: 'boolean' }
   const { values } = parseArgs({ options: { caller: str, scenario: str, engine: str, model: str,
-    'local-caller': { type: 'boolean' }, workspace: { type: 'boolean' } } })
+    'local-caller': bool, workspace: bool, defaults: bool } })
+  const fixes = values.defaults ? [] : explicitFixes
   const infer = Boolean(values.engine && values.model)
   if ((values['local-caller'] && !infer) || (values.workspace && (infer || values.scenario))) throw new Error('INVALID_SELECTION')
   if ((values.engine !== undefined || values.model !== undefined) && (!infer || values.scenario !== undefined)) {
@@ -135,7 +140,7 @@ async function main() {
   async function runCases(engine = undefined) {
     for (const scenario of engine ? [values['local-caller'] ? 'local-caller' : 'inference'] : cases) {
       for (const id of chosen) {
-        const result = await run(id, scenario, engine)
+        const result = await run(id, scenario, engine, fixes)
         runs.push(result)
         console.error([id, scenario, result.ok ? 'PASS' : 'FAIL', result.error, result.failure].filter(Boolean).join(' '))
         if (!result.portsReleased) throw new Error('PORT_STILL_IN_USE')

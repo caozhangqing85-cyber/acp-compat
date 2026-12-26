@@ -106,6 +106,7 @@ test('only a single unambiguous allow_once choice for a read may reach the appro
       { toolCall: file('collision'), options: [once, { ...always, optionId: once.optionId }] },
       { toolCall: { ...file('execute'), kind: 'execute' }, options },
       { toolCall: { ...file('edit'), kind: 'edit' }, options },
+      { toolCall: { ...file('content'), content: [{ type: 'diff', path: 'other' }] }, options },
       { toolCall: read('compound', { rawInput: { filePath: 'sample.txt', command: 'extra' } }), options },
       { toolCall: read('batch', { locations: [{ path: 'sample.txt' }, { path: 'other.txt' }] }), options }
     ]

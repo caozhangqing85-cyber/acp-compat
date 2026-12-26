@@ -41,9 +41,12 @@ const tips = {
   SESSION_NOT_FOUND: 'The session is unknown or expired. Omit session to start a new conversation.',
   SESSION_BUSY: 'A turn is still running. Wait for it to finish before calling this session again.',
   SESSION_LIMIT: 'Close an idle session before starting another. At most four can run at once.',
+  APPROVAL_TIMEOUT: 'Approval expired. Session closed. Review any earlier effects before starting a new session.',
   PERMISSION_DENIED: 'The agent requested a permission that was not granted. Check the workspace before starting over.',
   SPAWN_FAILED: 'Check the configured executable and its permissions.',
   STREAM_CONFIG: 'Stream verification needs a single inline OpenAI-compatible provider.',
+  STREAM_INTERRUPTED: 'The model stream was cut off. Session closed. Check files and commands before starting a fresh session. Do not replay automatically.',
+  STREAM_UNVERIFIED: 'Could not verify a complete model response. Session closed. Check for side effects before starting a fresh session.',
   STREAM_BIND: 'Could not open the loopback stream verifier.',
   NO_VISIBLE_OUTPUT: 'No complete text was returned. Inspect tool effects before starting another session.',
   OUTPUT_LIMIT: 'The answer exceeded 128 KiB. Request a shorter answer in a new session.',
@@ -55,8 +58,7 @@ export function failureResult(error) {
   // Only local constants and explicitly allowlisted relay reasons cross the
   // boundary. RPC messages, provider errors and stack traces stay private.
   const reason = error.reason ?? error.message
-  const code = Object.hasOwn(tips, reason) || ['STREAM_INTERRUPTED', 'STREAM_UNVERIFIED',
-    'CANCEL_TIMEOUT', 'CANCEL_UNCONFIRMED'].includes(reason) ? reason : safeCode(error)
+  const code = Object.hasOwn(tips, reason) || ['CANCEL_TIMEOUT', 'CANCEL_UNCONFIRMED'].includes(reason) ? reason : safeCode(error)
   const tip = tips[code] ?? 'Session closed. Check for partial work before starting a new session. Do not replay automatically.'
   return { isError: true, content: [{ type: 'text', text: code + ' — ' + tip }] }
 }

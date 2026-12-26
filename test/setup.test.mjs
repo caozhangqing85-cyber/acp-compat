@@ -39,7 +39,7 @@ test('sample snippets select the shipped example and preserve the working direct
     for (const name of ['claude', 'codex', 'zcode']) {
       const server = configured(opts, name, '--cwd', dir, '--sample')
       assert.equal(server.command, process.execPath)
-      assert.deepEqual(server.args, [cli, 'mcp', '--cwd', await realpath(dir), '--', process.execPath, fixture, 'acp', 'memory'])
+      assert.deepEqual(server.args, [cli, 'mcp', '--cwd', await realpath(dir), '--stream', 'off', '--', process.execPath, fixture, 'acp', 'memory'])
       if (name === 'zcode') {
         assert.equal(server.enabled, true)
         assert.equal(server.protocolVersion, 'legacy')
@@ -71,7 +71,7 @@ test('bad client, command and privilege flags fail before any configuration is p
   withScratch(async opts => {
     for (const args of [['--sample'], ['--client', 'unknown', '--sample'], ['--client', 'claude'],
       ['--client', 'claude', '--sample', '--', process.execPath], ['--client', 'claude', '--', 'nonexistent-example'],
-      ...[['--permission', 'allow'], ['--timeout-ms', '99'], ['--idle-ms', '3600001'], ['--fix', 'control'],
+      ...[['--permission', 'allow'], ['--approval-timeout-ms', '50'], ['--stream', 'required'], ['--fix', 'stream'], ['--timeout-ms', '99'], ['--idle-ms', '3600001'], ['--fix', 'control'],
         ['--pass-env', 'ANY=thing'], ['--pass-env', '*']]
         .map(pair => ['--client', 'zcode', '--sample', ...pair])]) {
       const output = run(opts, 'config', ...args)

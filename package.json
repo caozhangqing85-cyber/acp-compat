@@ -1,6 +1,6 @@
 {
   "name": "acp-compat",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": true,
   "description": "Delegate tasks to ACP coding agents from MCP clients or connect directly over ACP stdio",
   "type": "module",
@@ -9,6 +9,8 @@
   "bin": { "acp-compat": "bin/acp-compat" },
   "files": [
     "bin/acp-compat",
+    "check.command",
+    "check.cmd",
     "src/*.mjs",
     "fixtures/agent.mjs",
     "README.zh-CN.md",

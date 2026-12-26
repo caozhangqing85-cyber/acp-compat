@@ -1,13 +1,17 @@
 import { spawn } from 'node:child_process'
 import { setTimeout as delay } from 'node:timers/promises'
+import { windowsExecutable } from './isolation.mjs'
 
 // Start a dedicated process group where possible. No shell interpolation or stderr logging.
 /** @param {string[]} command @param {{cwd?: string, env?: NodeJS.ProcessEnv, signal?: AbortSignal, boundDrain?: boolean}} [options] */
 export function launch(command, { cwd, env, signal, boundDrain = false } = {}) {
   if (signal?.aborted) throw new Error('INTERRUPTED')
-  const [file, ...args] = command
+  const [program, ...args] = command
   const group = process.platform !== 'win32'
-  const child = spawn(file, args, { cwd, env, detached: group, stdio: ['pipe', 'pipe', 'ignore'], shell: false })
+  const file = group ? program : windowsExecutable(program, env, cwd)
+  if (!file) throw new Error('SPAWN_FAILED')
+  const child = spawn(file, args, { cwd, env, detached: group, stdio: ['pipe', 'pipe', 'ignore'],
+    shell: false, windowsHide: true })
   let finished = false
   let stopping, drainTimer
   function disconnect() {
@@ -23,7 +27,7 @@ export function launch(command, { cwd, env, signal, boundDrain = false } = {}) {
       finished = true
       // A detached helper can keep the pipes open in another process group.
       // Bound the MCP drain without ever signalling an unrelated process.
-      if (boundDrain || stopping) {
+      if (!group || boundDrain || stopping) {
         drainTimer = setTimeout(disconnect, 250)
         drainTimer.unref()
       }

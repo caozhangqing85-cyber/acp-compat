@@ -1,0 +1,33 @@
+{
+  "name": "acp-compat",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Delegate tasks to ACP coding agents from MCP clients or connect directly over ACP stdio",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "bin": { "acp-compat": "bin/acp-compat" },
+  "files": [
+    "bin/acp-compat",
+    "src/*.mjs",
+    "fixtures/agent.mjs",
+    "README.zh-CN.md",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "docs/",
+    "examples/",
+    "lab/",
+    "scripts/",
+    "test/"
+  ],
+  "scripts": {
+    "demo": "node bin/acp-compat demo",
+    "demo:mcp": "node bin/acp-compat demo --mcp",
+    "doctor": "node bin/acp-compat doctor",
+    "test": "node --test test/*.test.mjs lab/clients/*.test.mjs",
+    "check": "node scripts/check.mjs",
+    "verify:release": "node scripts/verify-release.mjs",
+    "lab": "node lab/compare.mjs"
+  }
+}

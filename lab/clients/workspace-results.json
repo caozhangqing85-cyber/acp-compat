@@ -1,0 +1,135 @@
+{
+  "ok": true,
+  "bridge": "0.3.0",
+  "runtimeSha256": "cdf57b44dbb620a76f769eb519908924bcb3b23d8f9ab37a8f0b489944680f25",
+  "platform": "darwin-arm64",
+  "node": "23.11.0",
+  "versions": {
+    "claude": "2.1.347",
+    "codex": "0.180.0-alpha.5.1",
+    "zcode": "0.18.4",
+    "opencode": "1.19.6"
+  },
+  "transport": "stdio",
+  "invocation": "mcp",
+  "generatedConfig": true,
+  "fixes": [
+    "cancel",
+    "empty",
+    "stream"
+  ],
+  "models": {
+    "caller": "loopback fixture",
+    "agent": "loopback fixture"
+  },
+  "runs": [
+    {
+      "caller": "claude",
+      "scenario": "workspace",
+      "ok": true,
+      "callerRequests": 3,
+      "verified": 2,
+      "downstream": 4,
+      "receipt": true,
+      "diskIntact": true,
+      "work": {
+        "readBack": true,
+        "edited": true,
+        "testUnchanged": true,
+        "ranOnce": true,
+        "testsPassed": true
+      },
+      "portsReleased": true
+    },
+    {
+      "caller": "codex",
+      "scenario": "workspace",
+      "ok": true,
+      "callerRequests": 3,
+      "verified": 2,
+      "downstream": 4,
+      "receipt": true,
+      "diskIntact": true,
+      "work": {
+        "readBack": true,
+        "edited": true,
+        "testUnchanged": true,
+        "ranOnce": true,
+        "testsPassed": true
+      },
+      "portsReleased": true
+    },
+    {
+      "caller": "zcode",
+      "scenario": "workspace",
+      "ok": true,
+      "callerRequests": 3,
+      "verified": 2,
+      "downstream": 4,
+      "receipt": true,
+      "diskIntact": true,
+      "work": {
+        "readBack": true,
+        "edited": true,
+        "testUnchanged": true,
+        "ranOnce": true,
+        "testsPassed": true
+      },
+      "portsReleased": true
+    },
+    {
+      "caller": "claude",
+      "scenario": "after-action",
+      "ok": true,
+      "callerRequests": 5,
+      "verified": 4,
+      "downstream": 6,
+      "receipt": true,
+      "diskIntact": true,
+      "work": {
+        "readBack": true,
+        "edited": true,
+        "testUnchanged": true,
+        "ranOnce": true,
+        "testsPassed": true
+      },
+      "portsReleased": true
+    },
+    {
+      "caller": "codex",
+      "scenario": "after-action",
+      "ok": true,
+      "callerRequests": 5,
+      "verified": 4,
+      "downstream": 6,
+      "receipt": true,
+      "diskIntact": true,
+      "work": {
+        "readBack": true,
+        "edited": true,
+        "testUnchanged": true,
+        "ranOnce": true,
+        "testsPassed": true
+      },
+      "portsReleased": true
+    },
+    {
+      "caller": "zcode",
+      "scenario": "after-action",
+      "ok": true,
+      "callerRequests": 5,
+      "verified": 4,
+      "downstream": 6,
+      "receipt": true,
+      "diskIntact": true,
+      "work": {
+        "readBack": true,
+        "edited": true,
+        "testUnchanged": true,
+        "ranOnce": true,
+        "testsPassed": true
+      },
+      "portsReleased": true
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "ok": true,
+  "bridge": "0.3.0",
+  "runtimeSha256": "cdf57b44dbb620a76f769eb519908924bcb3b23d8f9ab37a8f0b489944680f25",
+  "platform": "darwin-arm64",
+  "node": "23.11.0",
+  "versions": {
+    "claude": "2.1.347",
+    "codex": "0.180.0-alpha.5.1",
+    "zcode": "0.18.4",
+    "opencode": "1.19.6"
+  },
+  "transport": "stdio",
+  "invocation": "mcp",
+  "generatedConfig": true,
+  "fixes": [
+    "cancel",
+    "empty",
+    "stream"
+  ],
+  "models": {
+    "caller": "loopback fixture",
+    "agent": "SmolLM2 135M Instruct Q4_K_M (llama.cpp b13718)"
+  },
+  "runs": [
+    {
+      "caller": "claude",
+      "scenario": "inference",
+      "ok": true,
+      "callerRequests": 2,
+      "downstream": 1,
+      "modelChunks": 9,
+      "stopped": true,
+      "exact": true,
+      "replyBytes": 33,
+      "callerExact": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "codex",
+      "scenario": "inference",
+      "ok": true,
+      "callerRequests": 2,
+      "downstream": 1,
+      "modelChunks": 9,
+      "stopped": true,
+      "exact": true,
+      "replyBytes": 33,
+      "callerExact": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "zcode",
+      "scenario": "inference",
+      "ok": true,
+      "callerRequests": 2,
+      "downstream": 1,
+      "modelChunks": 9,
+      "stopped": true,
+      "exact": true,
+      "replyBytes": 33,
+      "callerExact": true,
+      "portsReleased": true
+    }
+  ]
+}

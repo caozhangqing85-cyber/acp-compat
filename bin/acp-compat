@@ -1,0 +1,7 @@
+#!/usr/bin/env node
+// Fail without a path-bearing loader trace if the local runtime is incomplete.
+import('../src/cli.mjs').catch(() => {
+  process.exitCode = 1
+  if (process.argv.includes('--json')) console.log(JSON.stringify({ ok: false, error: 'RUNTIME_INCOMPLETE' }))
+  else console.error('acp-compat · RUNTIME_INCOMPLETE')
+})

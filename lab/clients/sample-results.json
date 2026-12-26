@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "bridge": "0.3.0",
+  "runtimeSha256": "cdf57b44dbb620a76f769eb519908924bcb3b23d8f9ab37a8f0b489944680f25",
+  "fixtureSha256": "d58b911d54933b4c055b6be0d7d6922d15586a075519c9b1d7d74b3717c4edb6",
+  "platform": "darwin-arm64",
+  "node": "23.11.0",
+  "versions": {
+    "claude": "2.1.347",
+    "codex": "0.180.0-alpha.5.1",
+    "zcode": "0.18.4"
+  },
+  "generatedConfig": true,
+  "runs": [
+    {
+      "caller": "claude",
+      "scenario": "sample",
+      "ok": true,
+      "callerRequests": 5,
+      "verified": 4,
+      "downstream": 0,
+      "receipt": true,
+      "diskIntact": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "codex",
+      "scenario": "sample",
+      "ok": true,
+      "callerRequests": 5,
+      "verified": 4,
+      "downstream": 0,
+      "receipt": true,
+      "diskIntact": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "zcode",
+      "scenario": "sample",
+      "ok": true,
+      "callerRequests": 5,
+      "verified": 4,
+      "downstream": 0,
+      "receipt": true,
+      "diskIntact": true,
+      "portsReleased": true
+    }
+  ]
+}

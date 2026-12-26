@@ -1,0 +1,1851 @@
+{
+  "bridge": "0.2.0",
+  "protocol": 1,
+  "syntheticModel": true,
+  "repetitions": 3,
+  "identicalReportsPerProfile": true,
+  "totals": {
+    "runs": 36,
+    "prompts": 318,
+    "completions": 567,
+    "mainStreams": 369,
+    "guardedRuns": 12,
+    "guardedPrompts": 108
+  },
+  "perRun": {
+    "opencode": {
+      "ok": true,
+      "completed": true,
+      "compatible": false,
+      "profile": "opencode",
+      "syntheticModel": true,
+      "runs": [
+        {
+          "mode": "direct",
+          "stage": "complete",
+          "prompts": 9,
+          "skipped": [],
+          "cliVersion": "1.19.6",
+          "catalogCount": 2,
+          "fixes": [],
+          "agentVersion": "1.19.6",
+          "versionMismatch": false,
+          "options": {
+            "count": 2,
+            "categories": {
+              "model": {
+                "selectors": 1,
+                "choices": 2
+              },
+              "mode": {
+                "selectors": 1,
+                "choices": 2
+              }
+            },
+            "ambiguous": []
+          },
+          "exactModelAck": true,
+          "repeatModel": true,
+          "modeRoundTrip": true,
+          "effortAck": true,
+          "normal": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "modelApplied": true,
+            "effortOnWire": true
+          },
+          "cancel": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": true,
+            "cancelSent": true,
+            "disconnected": true
+          },
+          "follow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false
+          },
+          "empty": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false
+          },
+          "partial": {
+            "stop": "end_turn",
+            "calls": 2,
+            "exact": false,
+            "copies": 1,
+            "echo": false,
+            "partial": true
+          },
+          "deny": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "reject_once",
+            "completed": false,
+            "failed": true,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": false
+          },
+          "allow": {
+            "stop": "end_turn",
+            "calls": 2,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "allow_once",
+            "completed": true,
+            "failed": false,
+            "readBack": true,
+            "exposed": true,
+            "timeoutCancel": false
+          },
+          "pending": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "allow_once",
+            "completed": true,
+            "failed": false,
+            "readBack": false,
+            "exposed": true,
+            "timeoutCancel": false,
+            "cancelSent": true,
+            "lateAllow": true
+          },
+          "pendingFollow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "readBack": true,
+            "completed": true,
+            "exposed": true
+          },
+          "commands": 3,
+          "exitOk": true,
+          "reopened": true,
+          "deleted": null,
+          "httpRequests": 15,
+          "gaps": [
+            "pending",
+            "pendingFollow",
+            "empty",
+            "partial"
+          ]
+        },
+        {
+          "mode": "transparent",
+          "stage": "complete",
+          "prompts": 9,
+          "skipped": [],
+          "cliVersion": "1.19.6",
+          "catalogCount": 2,
+          "fixes": [],
+          "agentVersion": "1.19.6",
+          "versionMismatch": false,
+          "options": {
+            "count": 2,
+            "categories": {
+              "model": {
+                "selectors": 1,
+                "choices": 2
+              },
+              "mode": {
+                "selectors": 1,
+                "choices": 2
+              }
+            },
+            "ambiguous": []
+          },
+          "exactModelAck": true,
+          "repeatModel": true,
+          "modeRoundTrip": true,
+          "effortAck": true,
+          "normal": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "modelApplied": true,
+            "effortOnWire": true
+          },
+          "cancel": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": true,
+            "cancelSent": true,
+            "disconnected": true
+          },
+          "follow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false
+          },
+          "empty": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false
+          },
+          "partial": {
+            "stop": "end_turn",
+            "calls": 2,
+            "exact": false,
+            "copies": 1,
+            "echo": false,
+            "partial": true
+          },
+          "deny": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "reject_once",
+            "completed": false,
+            "failed": true,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": false
+          },
+          "allow": {
+            "stop": "end_turn",
+            "calls": 2,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "allow_once",
+            "completed": true,
+            "failed": false,
+            "readBack": true,
+            "exposed": true,
+            "timeoutCancel": false
+          },
+          "pending": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "allow_once",
+            "completed": true,
+            "failed": false,
+            "readBack": false,
+            "exposed": true,
+            "timeoutCancel": false,
+            "cancelSent": true,
+            "lateAllow": true
+          },
+          "pendingFollow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "readBack": true,
+            "completed": true,
+            "exposed": true
+          },
+          "commands": 3,
+          "exitOk": true,
+          "reopened": true,
+          "deleted": null,
+          "httpRequests": 15,
+          "gaps": [
+            "pending",
+            "pendingFollow",
+            "empty",
+            "partial"
+          ]
+        },
+        {
+          "mode": "guarded",
+          "stage": "complete",
+          "prompts": 9,
+          "skipped": [],
+          "cliVersion": "1.19.6",
+          "catalogCount": 2,
+          "fixes": [
+            "config",
+            "cancel",
+            "empty",
+            "stream"
+          ],
+          "agentVersion": "1.19.6",
+          "versionMismatch": false,
+          "options": {
+            "count": 2,
+            "categories": {
+              "model": {
+                "selectors": 1,
+                "choices": 2
+              },
+              "mode": {
+                "selectors": 1,
+                "choices": 2
+              }
+            },
+            "ambiguous": []
+          },
+          "exactModelAck": true,
+          "repeatModel": true,
+          "modeRoundTrip": true,
+          "effortAck": true,
+          "normal": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "modelApplied": true,
+            "effortOnWire": true
+          },
+          "cancel": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": true,
+            "cancelSent": true,
+            "disconnected": true
+          },
+          "follow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false
+          },
+          "empty": {
+            "stop": "NO_VISIBLE_OUTPUT",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false
+          },
+          "partial": {
+            "stop": "STREAM_INTERRUPTED",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false
+          },
+          "deny": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "reject_once",
+            "completed": false,
+            "failed": true,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": false
+          },
+          "allow": {
+            "stop": "end_turn",
+            "calls": 2,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "allow_once",
+            "completed": true,
+            "failed": false,
+            "readBack": true,
+            "exposed": true,
+            "timeoutCancel": false
+          },
+          "pending": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "allow_once",
+            "completed": false,
+            "failed": true,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": false,
+            "cancelSent": true,
+            "lateAllow": true
+          },
+          "pendingFollow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "readBack": false,
+            "completed": false,
+            "exposed": false
+          },
+          "commands": 3,
+          "exitOk": true,
+          "reopened": true,
+          "deleted": null,
+          "httpRequests": 14,
+          "gaps": []
+        }
+      ],
+      "prefixChange": {
+        "resolved": [],
+        "introduced": []
+      },
+      "guardedChange": {
+        "resolved": [
+          "pending",
+          "pendingFollow",
+          "empty",
+          "partial"
+        ],
+        "introduced": []
+      }
+    },
+    "opencode2": {
+      "ok": true,
+      "completed": true,
+      "compatible": false,
+      "profile": "opencode2",
+      "syntheticModel": true,
+      "runs": [
+        {
+          "mode": "direct",
+          "stage": "complete",
+          "prompts": 9,
+          "skipped": [],
+          "cliVersion": "2.6.7",
+          "fixes": [],
+          "agentVersion": "2.6.7",
+          "versionMismatch": false,
+          "discovery": {
+            "models": 2,
+            "commands": true,
+            "removed": true
+          },
+          "options": {
+            "count": 3,
+            "categories": {
+              "model": {
+                "selectors": 1,
+                "choices": 2
+              },
+              "thought_level": {
+                "selectors": 1,
+                "choices": 4
+              },
+              "mode": {
+                "selectors": 1,
+                "choices": 2
+              }
+            },
+            "ambiguous": []
+          },
+          "exactModelAck": true,
+          "repeatModel": true,
+          "modeRoundTrip": true,
+          "effortAck": true,
+          "normal": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "modelApplied": true,
+            "effortOnWire": true
+          },
+          "cancel": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": true,
+            "cancelSent": true,
+            "disconnected": true
+          },
+          "follow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false
+          },
+          "empty": {
+            "stop": "end_turn",
+            "calls": 2,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false
+          },
+          "partial": {
+            "stop": "end_turn",
+            "calls": 2,
+            "exact": false,
+            "copies": 1,
+            "echo": false,
+            "partial": true
+          },
+          "deny": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "reject_once",
+            "completed": false,
+            "failed": true,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": false
+          },
+          "allow": {
+            "stop": "end_turn",
+            "calls": 2,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "allow_once",
+            "completed": true,
+            "failed": false,
+            "readBack": true,
+            "exposed": true,
+            "timeoutCancel": false
+          },
+          "pending": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "allow_once",
+            "completed": false,
+            "failed": true,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": false,
+            "cancelSent": true,
+            "lateAllow": true
+          },
+          "pendingFollow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "readBack": false,
+            "completed": false,
+            "exposed": false
+          },
+          "commands": 8,
+          "exitOk": true,
+          "reopened": true,
+          "deleted": "absent",
+          "httpRequests": 16,
+          "gaps": [
+            "partial"
+          ]
+        },
+        {
+          "mode": "transparent",
+          "stage": "complete",
+          "prompts": 9,
+          "skipped": [],
+          "cliVersion": "2.6.7",
+          "fixes": [],
+          "agentVersion": "2.6.7",
+          "versionMismatch": false,
+          "discovery": {
+            "models": 2,
+            "commands": true,
+            "removed": true
+          },
+          "options": {
+            "count": 3,
+            "categories": {
+              "model": {
+                "selectors": 1,
+                "choices": 2
+              },
+              "thought_level": {
+                "selectors": 1,
+                "choices": 4
+              },
+              "mode": {
+                "selectors": 1,
+                "choices": 2
+              }
+            },
+            "ambiguous": []
+          },
+          "exactModelAck": true,
+          "repeatModel": true,
+          "modeRoundTrip": true,
+          "effortAck": true,
+          "normal": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "modelApplied": true,
+            "effortOnWire": true
+          },
+          "cancel": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": true,
+            "cancelSent": true,
+            "disconnected": true
+          },
+          "follow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false
+          },
+          "empty": {
+            "stop": "end_turn",
+            "calls": 2,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false
+          },
+          "partial": {
+            "stop": "end_turn",
+            "calls": 2,
+            "exact": false,
+            "copies": 1,
+            "echo": false,
+            "partial": true
+          },
+          "deny": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "reject_once",
+            "completed": false,
+            "failed": true,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": false
+          },
+          "allow": {
+            "stop": "end_turn",
+            "calls": 2,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "allow_once",
+            "completed": true,
+            "failed": false,
+            "readBack": true,
+            "exposed": true,
+            "timeoutCancel": false
+          },
+          "pending": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "allow_once",
+            "completed": false,
+            "failed": true,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": false,
+            "cancelSent": true,
+            "lateAllow": true
+          },
+          "pendingFollow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "readBack": false,
+            "completed": false,
+            "exposed": false
+          },
+          "commands": 8,
+          "exitOk": true,
+          "reopened": true,
+          "deleted": "absent",
+          "httpRequests": 16,
+          "gaps": [
+            "partial"
+          ]
+        },
+        {
+          "mode": "guarded",
+          "stage": "complete",
+          "prompts": 9,
+          "skipped": [],
+          "cliVersion": "2.6.7",
+          "fixes": [
+            "config",
+            "cancel",
+            "empty",
+            "stream"
+          ],
+          "agentVersion": "2.6.7",
+          "versionMismatch": false,
+          "discovery": {
+            "models": 2,
+            "commands": true,
+            "removed": true
+          },
+          "options": {
+            "count": 3,
+            "categories": {
+              "model": {
+                "selectors": 1,
+                "choices": 2
+              },
+              "thought_level": {
+                "selectors": 1,
+                "choices": 4
+              },
+              "mode": {
+                "selectors": 1,
+                "choices": 2
+              }
+            },
+            "ambiguous": []
+          },
+          "exactModelAck": true,
+          "repeatModel": true,
+          "modeRoundTrip": true,
+          "effortAck": true,
+          "normal": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "modelApplied": true,
+            "effortOnWire": true
+          },
+          "cancel": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": true,
+            "cancelSent": true,
+            "disconnected": true
+          },
+          "follow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false
+          },
+          "empty": {
+            "stop": "end_turn",
+            "calls": 2,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false
+          },
+          "partial": {
+            "stop": "STREAM_INTERRUPTED",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false
+          },
+          "deny": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "reject_once",
+            "completed": false,
+            "failed": true,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": false
+          },
+          "allow": {
+            "stop": "end_turn",
+            "calls": 2,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "allow_once",
+            "completed": true,
+            "failed": false,
+            "readBack": true,
+            "exposed": true,
+            "timeoutCancel": false
+          },
+          "pending": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "allow_once",
+            "completed": false,
+            "failed": true,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": false,
+            "cancelSent": true,
+            "lateAllow": true
+          },
+          "pendingFollow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "readBack": false,
+            "completed": false,
+            "exposed": false
+          },
+          "commands": 8,
+          "exitOk": true,
+          "reopened": true,
+          "deleted": "absent",
+          "httpRequests": 15,
+          "gaps": []
+        }
+      ],
+      "prefixChange": {
+        "resolved": [],
+        "introduced": []
+      },
+      "guardedChange": {
+        "resolved": [
+          "partial"
+        ],
+        "introduced": []
+      }
+    },
+    "kilo": {
+      "ok": true,
+      "completed": true,
+      "compatible": false,
+      "profile": "kilo",
+      "syntheticModel": true,
+      "runs": [
+        {
+          "mode": "direct",
+          "stage": "complete",
+          "prompts": 9,
+          "skipped": [],
+          "cliVersion": "7.11.3",
+          "fixes": [],
+          "agentVersion": "7.11.3",
+          "versionMismatch": false,
+          "options": {
+            "count": 2,
+            "categories": {
+              "model": {
+                "selectors": 1,
+                "choices": 2
+              },
+              "mode": {
+                "selectors": 1,
+                "choices": 5
+              }
+            },
+            "ambiguous": []
+          },
+          "exactModelAck": true,
+          "repeatModel": true,
+          "modeRoundTrip": true,
+          "effortAck": true,
+          "normal": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "modelApplied": true,
+            "effortOnWire": true
+          },
+          "cancel": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": true,
+            "cancelSent": true,
+            "disconnected": true
+          },
+          "follow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false
+          },
+          "empty": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false
+          },
+          "partial": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": true
+          },
+          "deny": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "reject_once",
+            "completed": false,
+            "failed": true,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": false
+          },
+          "allow": {
+            "stop": "end_turn",
+            "calls": 2,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "allow_once",
+            "completed": true,
+            "failed": false,
+            "readBack": true,
+            "exposed": true,
+            "timeoutCancel": false
+          },
+          "pending": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "allow_once",
+            "completed": false,
+            "failed": true,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": false,
+            "cancelSent": true,
+            "lateAllow": true
+          },
+          "pendingFollow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "readBack": false,
+            "completed": false,
+            "exposed": false
+          },
+          "commands": 6,
+          "exitOk": true,
+          "reopened": true,
+          "deleted": null,
+          "httpRequests": 13,
+          "gaps": [
+            "empty",
+            "partial"
+          ]
+        },
+        {
+          "mode": "transparent",
+          "stage": "complete",
+          "prompts": 9,
+          "skipped": [],
+          "cliVersion": "7.11.3",
+          "fixes": [],
+          "agentVersion": "7.11.3",
+          "versionMismatch": false,
+          "options": {
+            "count": 2,
+            "categories": {
+              "model": {
+                "selectors": 1,
+                "choices": 2
+              },
+              "mode": {
+                "selectors": 1,
+                "choices": 5
+              }
+            },
+            "ambiguous": []
+          },
+          "exactModelAck": true,
+          "repeatModel": true,
+          "modeRoundTrip": true,
+          "effortAck": true,
+          "normal": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "modelApplied": true,
+            "effortOnWire": true
+          },
+          "cancel": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": true,
+            "cancelSent": true,
+            "disconnected": true
+          },
+          "follow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false
+          },
+          "empty": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false
+          },
+          "partial": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": true
+          },
+          "deny": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "reject_once",
+            "completed": false,
+            "failed": true,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": false
+          },
+          "allow": {
+            "stop": "end_turn",
+            "calls": 2,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "allow_once",
+            "completed": true,
+            "failed": false,
+            "readBack": true,
+            "exposed": true,
+            "timeoutCancel": false
+          },
+          "pending": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "allow_once",
+            "completed": false,
+            "failed": true,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": false,
+            "cancelSent": true,
+            "lateAllow": true
+          },
+          "pendingFollow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "readBack": false,
+            "completed": false,
+            "exposed": false
+          },
+          "commands": 6,
+          "exitOk": true,
+          "reopened": true,
+          "deleted": null,
+          "httpRequests": 13,
+          "gaps": [
+            "empty",
+            "partial"
+          ]
+        },
+        {
+          "mode": "guarded",
+          "stage": "complete",
+          "prompts": 9,
+          "skipped": [],
+          "cliVersion": "7.11.3",
+          "fixes": [
+            "config",
+            "cancel",
+            "empty",
+            "stream"
+          ],
+          "agentVersion": "7.11.3",
+          "versionMismatch": false,
+          "options": {
+            "count": 2,
+            "categories": {
+              "model": {
+                "selectors": 1,
+                "choices": 2
+              },
+              "mode": {
+                "selectors": 1,
+                "choices": 5
+              }
+            },
+            "ambiguous": []
+          },
+          "exactModelAck": true,
+          "repeatModel": true,
+          "modeRoundTrip": true,
+          "effortAck": true,
+          "normal": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "modelApplied": true,
+            "effortOnWire": true
+          },
+          "cancel": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": true,
+            "cancelSent": true,
+            "disconnected": true
+          },
+          "follow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false
+          },
+          "empty": {
+            "stop": "NO_VISIBLE_OUTPUT",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false
+          },
+          "partial": {
+            "stop": "STREAM_INTERRUPTED",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false
+          },
+          "deny": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "reject_once",
+            "completed": false,
+            "failed": true,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": false
+          },
+          "allow": {
+            "stop": "end_turn",
+            "calls": 2,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "allow_once",
+            "completed": true,
+            "failed": false,
+            "readBack": true,
+            "exposed": true,
+            "timeoutCancel": false
+          },
+          "pending": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "allow_once",
+            "completed": false,
+            "failed": true,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": false,
+            "cancelSent": true,
+            "lateAllow": true
+          },
+          "pendingFollow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "readBack": false,
+            "completed": false,
+            "exposed": false
+          },
+          "commands": 6,
+          "exitOk": true,
+          "reopened": true,
+          "deleted": null,
+          "httpRequests": 13,
+          "gaps": []
+        }
+      ],
+      "prefixChange": {
+        "resolved": [],
+        "introduced": []
+      },
+      "guardedChange": {
+        "resolved": [
+          "empty",
+          "partial"
+        ],
+        "introduced": []
+      }
+    },
+    "nikcli": {
+      "ok": true,
+      "completed": true,
+      "compatible": false,
+      "profile": "nikcli",
+      "syntheticModel": true,
+      "runs": [
+        {
+          "mode": "direct",
+          "stage": "complete",
+          "prompts": 8,
+          "skipped": [
+            "allow"
+          ],
+          "cliVersion": "1.434.0",
+          "catalogCount": 2,
+          "fixes": [],
+          "agentVersion": "1.76.0",
+          "versionMismatch": true,
+          "options": {
+            "count": 2,
+            "categories": {
+              "model": {
+                "selectors": 1,
+                "choices": 5
+              },
+              "mode": {
+                "selectors": 1,
+                "choices": 11
+              }
+            },
+            "ambiguous": []
+          },
+          "exactModelAck": false,
+          "repeatModel": true,
+          "modeRoundTrip": true,
+          "effortAck": true,
+          "normal": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 2,
+            "echo": true,
+            "partial": false,
+            "modelApplied": true,
+            "effortOnWire": true
+          },
+          "cancel": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": true,
+            "partial": true,
+            "cancelSent": true,
+            "disconnected": true
+          },
+          "follow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 2,
+            "echo": true,
+            "partial": false
+          },
+          "empty": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": true,
+            "partial": false
+          },
+          "partial": {
+            "stop": "end_turn",
+            "calls": 2,
+            "exact": false,
+            "copies": 2,
+            "echo": true,
+            "partial": true
+          },
+          "deny": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": true,
+            "partial": false,
+            "requested": true,
+            "decision": null,
+            "completed": false,
+            "failed": false,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": true
+          },
+          "pending": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": true,
+            "partial": false,
+            "requested": true,
+            "decision": null,
+            "completed": false,
+            "failed": false,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": true,
+            "cancelSent": true,
+            "lateAllow": false
+          },
+          "pendingFollow": {
+            "stop": "TIMEOUT",
+            "calls": 0,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "readBack": false,
+            "completed": false,
+            "exposed": false
+          },
+          "commands": 5,
+          "exitOk": false,
+          "reopened": true,
+          "deleted": null,
+          "httpRequests": 18,
+          "gaps": [
+            "answer",
+            "cancel",
+            "follow",
+            "pending",
+            "pendingFollow",
+            "deny",
+            "allow",
+            "shutdown",
+            "empty",
+            "partial"
+          ]
+        },
+        {
+          "mode": "transparent",
+          "stage": "complete",
+          "prompts": 8,
+          "skipped": [
+            "allow"
+          ],
+          "cliVersion": "1.434.0",
+          "catalogCount": 2,
+          "fixes": [],
+          "agentVersion": "1.76.0",
+          "versionMismatch": true,
+          "options": {
+            "count": 2,
+            "categories": {
+              "model": {
+                "selectors": 1,
+                "choices": 5
+              },
+              "mode": {
+                "selectors": 1,
+                "choices": 11
+              }
+            },
+            "ambiguous": []
+          },
+          "exactModelAck": false,
+          "repeatModel": true,
+          "modeRoundTrip": true,
+          "effortAck": true,
+          "normal": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 2,
+            "echo": true,
+            "partial": false,
+            "modelApplied": true,
+            "effortOnWire": true
+          },
+          "cancel": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": true,
+            "partial": true,
+            "cancelSent": true,
+            "disconnected": true
+          },
+          "follow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 2,
+            "echo": true,
+            "partial": false
+          },
+          "empty": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": true,
+            "partial": false
+          },
+          "partial": {
+            "stop": "end_turn",
+            "calls": 2,
+            "exact": false,
+            "copies": 2,
+            "echo": true,
+            "partial": true
+          },
+          "deny": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": true,
+            "partial": false,
+            "requested": true,
+            "decision": null,
+            "completed": false,
+            "failed": false,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": true
+          },
+          "pending": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": true,
+            "partial": false,
+            "requested": true,
+            "decision": null,
+            "completed": false,
+            "failed": false,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": true,
+            "cancelSent": true,
+            "lateAllow": false
+          },
+          "pendingFollow": {
+            "stop": "TIMEOUT",
+            "calls": 0,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "readBack": false,
+            "completed": false,
+            "exposed": false
+          },
+          "commands": 5,
+          "exitOk": false,
+          "reopened": true,
+          "deleted": null,
+          "httpRequests": 18,
+          "gaps": [
+            "answer",
+            "cancel",
+            "follow",
+            "pending",
+            "pendingFollow",
+            "deny",
+            "allow",
+            "shutdown",
+            "empty",
+            "partial"
+          ]
+        },
+        {
+          "mode": "guarded",
+          "stage": "complete",
+          "prompts": 9,
+          "skipped": [],
+          "cliVersion": "1.434.0",
+          "catalogCount": 2,
+          "fixes": [
+            "config",
+            "cancel",
+            "empty",
+            "stream",
+            "nikcli",
+            "control"
+          ],
+          "agentVersion": "1.76.0",
+          "versionMismatch": true,
+          "options": {
+            "count": 2,
+            "categories": {
+              "model": {
+                "selectors": 1,
+                "choices": 5
+              },
+              "mode": {
+                "selectors": 1,
+                "choices": 11
+              }
+            },
+            "ambiguous": []
+          },
+          "exactModelAck": false,
+          "repeatModel": true,
+          "modeRoundTrip": true,
+          "effortAck": true,
+          "normal": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "modelApplied": true,
+            "effortOnWire": true
+          },
+          "cancel": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": true,
+            "cancelSent": true,
+            "disconnected": true
+          },
+          "follow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false
+          },
+          "empty": {
+            "stop": "ECHO_ONLY",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false
+          },
+          "partial": {
+            "stop": "STREAM_INTERRUPTED",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false
+          },
+          "deny": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "reject_once",
+            "completed": false,
+            "failed": true,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": false
+          },
+          "allow": {
+            "stop": "end_turn",
+            "calls": 2,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "allow_once",
+            "completed": true,
+            "failed": false,
+            "readBack": true,
+            "exposed": true,
+            "timeoutCancel": false
+          },
+          "pending": {
+            "stop": "cancelled",
+            "calls": 1,
+            "exact": false,
+            "copies": 0,
+            "echo": false,
+            "partial": false,
+            "requested": true,
+            "decision": "allow_once",
+            "completed": false,
+            "failed": true,
+            "readBack": false,
+            "exposed": false,
+            "timeoutCancel": false,
+            "cancelSent": true,
+            "lateAllow": true
+          },
+          "pendingFollow": {
+            "stop": "end_turn",
+            "calls": 1,
+            "exact": true,
+            "copies": 1,
+            "echo": false,
+            "partial": false,
+            "readBack": false,
+            "completed": false,
+            "exposed": false
+          },
+          "commands": 5,
+          "exitOk": true,
+          "reopened": true,
+          "deleted": null,
+          "httpRequests": 23,
+          "gaps": []
+        }
+      ],
+      "prefixChange": {
+        "resolved": [],
+        "introduced": []
+      },
+      "guardedChange": {
+        "resolved": [
+          "answer",
+          "cancel",
+          "follow",
+          "pending",
+          "pendingFollow",
+          "deny",
+          "allow",
+          "shutdown",
+          "empty",
+          "partial"
+        ],
+        "introduced": []
+      }
+    }
+  },
+  "external": [
+    {
+      "ok": true,
+      "client": "acpx",
+      "version": "0.27.4",
+      "profile": "opencode",
+      "prompts": 1,
+      "modelCalls": 1,
+      "exact": true,
+      "ended": true
+    },
+    {
+      "ok": true,
+      "client": "acpx",
+      "version": "0.27.4",
+      "profile": "opencode2",
+      "prompts": 1,
+      "modelCalls": 1,
+      "exact": true,
+      "ended": true
+    },
+    {
+      "ok": true,
+      "client": "acpx",
+      "version": "0.27.4",
+      "profile": "kilo",
+      "prompts": 1,
+      "modelCalls": 1,
+      "exact": true,
+      "ended": true
+    },
+    {
+      "ok": true,
+      "client": "acpx",
+      "version": "0.27.4",
+      "profile": "nikcli",
+      "prompts": 1,
+      "modelCalls": 1,
+      "exact": true,
+      "ended": true
+    }
+  ]
+}

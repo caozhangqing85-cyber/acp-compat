@@ -1,0 +1,511 @@
+{
+  "bridge": "0.2.0",
+  "platform": "darwin-arm64",
+  "mode": "development",
+  "runs": [
+    {
+      "ok": true,
+      "stage": "complete",
+      "profile": "opencode",
+      "syntheticModel": true,
+      "orca": "1.4.321",
+      "electron": "45.6.1",
+      "packaged": false,
+      "isolatedPaths": true,
+      "boundaryChecked": true,
+      "ask": true,
+      "initial": true,
+      "stop": {
+        "stopMs": 170,
+        "disconnected": true,
+        "calls": 1
+      },
+      "afterStop": true,
+      "beforeHeaders": {
+        "stopMs": 192,
+        "disconnected": true,
+        "calls": 1
+      },
+      "afterEarlyStop": true,
+      "empty": {
+        "calls": 1,
+        "failed": true
+      },
+      "afterEmpty": true,
+      "partial": {
+        "calls": 1,
+        "livePrefix": false,
+        "prefixRetained": false,
+        "failed": true
+      },
+      "afterPartial": true,
+      "slow": {
+        "calls": 1,
+        "livePrefix": true,
+        "prefixRetained": false,
+        "failed": true
+      },
+      "afterSlow": true,
+      "reset": {
+        "calls": 1,
+        "livePrefix": true,
+        "prefixRetained": false,
+        "failed": true
+      },
+      "afterReset": true,
+      "cancelRead": {
+        "card": true,
+        "calls": 1,
+        "readBack": false
+      },
+      "afterReadCancel": true,
+      "rejectRead": {
+        "card": true,
+        "calls": 1,
+        "readBack": false
+      },
+      "allowRead": {
+        "card": true,
+        "calls": 2,
+        "readBack": true
+      },
+      "askAgain": {
+        "card": true,
+        "calls": 1
+      },
+      "reloadWithoutReplay": true,
+      "afterReload": true,
+      "modelAndEffort": true,
+      "requests": 20,
+      "exited": true
+    },
+    {
+      "ok": true,
+      "stage": "complete",
+      "profile": "opencode",
+      "syntheticModel": true,
+      "orca": "1.4.321",
+      "electron": "45.6.1",
+      "packaged": false,
+      "isolatedPaths": true,
+      "boundaryChecked": true,
+      "ask": true,
+      "initial": true,
+      "stop": {
+        "stopMs": 173,
+        "disconnected": true,
+        "calls": 1
+      },
+      "afterStop": true,
+      "beforeHeaders": {
+        "stopMs": 160,
+        "disconnected": true,
+        "calls": 1
+      },
+      "afterEarlyStop": true,
+      "empty": {
+        "calls": 1,
+        "failed": true
+      },
+      "afterEmpty": true,
+      "partial": {
+        "calls": 1,
+        "livePrefix": false,
+        "prefixRetained": false,
+        "failed": true
+      },
+      "afterPartial": true,
+      "slow": {
+        "calls": 1,
+        "livePrefix": true,
+        "prefixRetained": false,
+        "failed": true
+      },
+      "afterSlow": true,
+      "reset": {
+        "calls": 1,
+        "livePrefix": true,
+        "prefixRetained": false,
+        "failed": true
+      },
+      "afterReset": true,
+      "cancelRead": {
+        "card": true,
+        "calls": 1,
+        "readBack": false
+      },
+      "afterReadCancel": true,
+      "rejectRead": {
+        "card": true,
+        "calls": 1,
+        "readBack": false
+      },
+      "allowRead": {
+        "card": true,
+        "calls": 2,
+        "readBack": true
+      },
+      "askAgain": {
+        "card": true,
+        "calls": 1
+      },
+      "reloadWithoutReplay": true,
+      "afterReload": true,
+      "modelAndEffort": true,
+      "requests": 20,
+      "exited": true
+    },
+    {
+      "ok": true,
+      "stage": "complete",
+      "profile": "opencode",
+      "syntheticModel": true,
+      "orca": "1.4.321",
+      "electron": "45.6.1",
+      "packaged": false,
+      "isolatedPaths": true,
+      "boundaryChecked": true,
+      "ask": true,
+      "initial": true,
+      "stop": {
+        "stopMs": 106,
+        "disconnected": true,
+        "calls": 1
+      },
+      "afterStop": true,
+      "beforeHeaders": {
+        "stopMs": 119,
+        "disconnected": true,
+        "calls": 1
+      },
+      "afterEarlyStop": true,
+      "empty": {
+        "calls": 1,
+        "failed": true
+      },
+      "afterEmpty": true,
+      "partial": {
+        "calls": 1,
+        "livePrefix": false,
+        "prefixRetained": false,
+        "failed": true
+      },
+      "afterPartial": true,
+      "slow": {
+        "calls": 1,
+        "livePrefix": true,
+        "prefixRetained": false,
+        "failed": true
+      },
+      "afterSlow": true,
+      "reset": {
+        "calls": 1,
+        "livePrefix": true,
+        "prefixRetained": false,
+        "failed": true
+      },
+      "afterReset": true,
+      "cancelRead": {
+        "card": true,
+        "calls": 1,
+        "readBack": false
+      },
+      "afterReadCancel": true,
+      "rejectRead": {
+        "card": true,
+        "calls": 1,
+        "readBack": false
+      },
+      "allowRead": {
+        "card": true,
+        "calls": 2,
+        "readBack": true
+      },
+      "askAgain": {
+        "card": true,
+        "calls": 1
+      },
+      "reloadWithoutReplay": true,
+      "afterReload": true,
+      "modelAndEffort": true,
+      "requests": 20,
+      "exited": true
+    },
+    {
+      "ok": true,
+      "stage": "complete",
+      "profile": "opencode",
+      "syntheticModel": false,
+      "orca": "1.4.321",
+      "electron": "45.6.1",
+      "packaged": false,
+      "isolatedPaths": true,
+      "boundaryChecked": true,
+      "ask": true,
+      "inference": {
+        "httpRequests": 1,
+        "mainCalls": 1,
+        "modelChunks": 9,
+        "modelChars": 33,
+        "clientChars": 33,
+        "stopped": true,
+        "exact": true,
+        "containsBlue": true,
+        "oneWord": false
+      },
+      "exited": true
+    },
+    {
+      "ok": true,
+      "stage": "complete",
+      "profile": "nikcli",
+      "syntheticModel": true,
+      "orca": "1.4.321",
+      "electron": "45.6.1",
+      "packaged": false,
+      "isolatedPaths": true,
+      "boundaryChecked": true,
+      "ask": true,
+      "initial": true,
+      "stop": {
+        "stopMs": 220,
+        "disconnected": true,
+        "calls": 1
+      },
+      "afterStop": true,
+      "beforeHeaders": {
+        "stopMs": 263,
+        "disconnected": true,
+        "calls": 1
+      },
+      "afterEarlyStop": true,
+      "empty": {
+        "calls": 1,
+        "failed": true
+      },
+      "afterEmpty": true,
+      "partial": {
+        "calls": 1,
+        "livePrefix": false,
+        "prefixRetained": false,
+        "failed": true
+      },
+      "afterPartial": true,
+      "slow": {
+        "calls": 1,
+        "livePrefix": true,
+        "prefixRetained": false,
+        "failed": true
+      },
+      "afterSlow": true,
+      "reset": {
+        "calls": 1,
+        "livePrefix": true,
+        "prefixRetained": false,
+        "failed": true
+      },
+      "afterReset": true,
+      "cancelRead": {
+        "card": true,
+        "calls": 1,
+        "readBack": false
+      },
+      "afterReadCancel": true,
+      "rejectRead": {
+        "card": true,
+        "calls": 1,
+        "readBack": false
+      },
+      "allowRead": {
+        "card": true,
+        "calls": 2,
+        "readBack": true
+      },
+      "askAgain": {
+        "card": true,
+        "calls": 1
+      },
+      "reloadWithoutReplay": true,
+      "afterReload": true,
+      "modelAndEffort": true,
+      "requests": 20,
+      "exited": true
+    },
+    {
+      "ok": true,
+      "stage": "complete",
+      "profile": "nikcli",
+      "syntheticModel": true,
+      "orca": "1.4.321",
+      "electron": "45.6.1",
+      "packaged": false,
+      "isolatedPaths": true,
+      "boundaryChecked": true,
+      "ask": true,
+      "initial": true,
+      "stop": {
+        "stopMs": 213,
+        "disconnected": true,
+        "calls": 1
+      },
+      "afterStop": true,
+      "beforeHeaders": {
+        "stopMs": 280,
+        "disconnected": true,
+        "calls": 1
+      },
+      "afterEarlyStop": true,
+      "empty": {
+        "calls": 1,
+        "failed": true
+      },
+      "afterEmpty": true,
+      "partial": {
+        "calls": 1,
+        "livePrefix": false,
+        "prefixRetained": false,
+        "failed": true
+      },
+      "afterPartial": true,
+      "slow": {
+        "calls": 1,
+        "livePrefix": true,
+        "prefixRetained": false,
+        "failed": true
+      },
+      "afterSlow": true,
+      "reset": {
+        "calls": 1,
+        "livePrefix": true,
+        "prefixRetained": false,
+        "failed": true
+      },
+      "afterReset": true,
+      "cancelRead": {
+        "card": true,
+        "calls": 1,
+        "readBack": false
+      },
+      "afterReadCancel": true,
+      "rejectRead": {
+        "card": true,
+        "calls": 1,
+        "readBack": false
+      },
+      "allowRead": {
+        "card": true,
+        "calls": 2,
+        "readBack": true
+      },
+      "askAgain": {
+        "card": true,
+        "calls": 1
+      },
+      "reloadWithoutReplay": true,
+      "afterReload": true,
+      "modelAndEffort": true,
+      "requests": 20,
+      "exited": true
+    },
+    {
+      "ok": true,
+      "stage": "complete",
+      "profile": "nikcli",
+      "syntheticModel": true,
+      "orca": "1.4.321",
+      "electron": "45.6.1",
+      "packaged": false,
+      "isolatedPaths": true,
+      "boundaryChecked": true,
+      "ask": true,
+      "initial": true,
+      "stop": {
+        "stopMs": 231,
+        "disconnected": true,
+        "calls": 1
+      },
+      "afterStop": true,
+      "beforeHeaders": {
+        "stopMs": 290,
+        "disconnected": true,
+        "calls": 1
+      },
+      "afterEarlyStop": true,
+      "empty": {
+        "calls": 1,
+        "failed": true
+      },
+      "afterEmpty": true,
+      "partial": {
+        "calls": 1,
+        "livePrefix": false,
+        "prefixRetained": false,
+        "failed": true
+      },
+      "afterPartial": true,
+      "slow": {
+        "calls": 1,
+        "livePrefix": true,
+        "prefixRetained": false,
+        "failed": true
+      },
+      "afterSlow": true,
+      "reset": {
+        "calls": 1,
+        "livePrefix": true,
+        "prefixRetained": false,
+        "failed": true
+      },
+      "afterReset": true,
+      "cancelRead": {
+        "card": true,
+        "calls": 1,
+        "readBack": false
+      },
+      "afterReadCancel": true,
+      "rejectRead": {
+        "card": true,
+        "calls": 1,
+        "readBack": false
+      },
+      "allowRead": {
+        "card": true,
+        "calls": 2,
+        "readBack": true
+      },
+      "askAgain": {
+        "card": true,
+        "calls": 1
+      },
+      "reloadWithoutReplay": true,
+      "afterReload": true,
+      "modelAndEffort": true,
+      "requests": 20,
+      "exited": true
+    },
+    {
+      "ok": true,
+      "stage": "complete",
+      "profile": "nikcli",
+      "syntheticModel": false,
+      "orca": "1.4.321",
+      "electron": "45.6.1",
+      "packaged": false,
+      "isolatedPaths": true,
+      "boundaryChecked": true,
+      "ask": true,
+      "inference": {
+        "httpRequests": 1,
+        "mainCalls": 1,
+        "modelChunks": 9,
+        "modelChars": 33,
+        "clientChars": 33,
+        "stopped": true,
+        "exact": true,
+        "containsBlue": true,
+        "oneWord": false
+      },
+      "exited": true
+    }
+  ]
+}

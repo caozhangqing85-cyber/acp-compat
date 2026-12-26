@@ -1,0 +1,294 @@
+{
+  "ok": true,
+  "bridge": "0.3.0",
+  "runtimeSha256": "cdf57b44dbb620a76f769eb519908924bcb3b23d8f9ab37a8f0b489944680f25",
+  "platform": "darwin-arm64",
+  "node": "23.11.0",
+  "versions": {
+    "claude": "2.1.347",
+    "codex": "0.180.0-alpha.5.1",
+    "zcode": "0.18.4",
+    "opencode": "1.19.6"
+  },
+  "transport": "stdio",
+  "invocation": "mcp",
+  "generatedConfig": true,
+  "fixes": [
+    "cancel",
+    "empty",
+    "stream"
+  ],
+  "models": {
+    "caller": "loopback fixture",
+    "agent": "loopback fixture"
+  },
+  "runs": [
+    {
+      "caller": "claude",
+      "scenario": "conversation",
+      "ok": true,
+      "callerRequests": 5,
+      "verified": 4,
+      "downstream": 2,
+      "receipt": true,
+      "diskIntact": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "codex",
+      "scenario": "conversation",
+      "ok": true,
+      "callerRequests": 5,
+      "verified": 4,
+      "downstream": 2,
+      "receipt": true,
+      "diskIntact": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "zcode",
+      "scenario": "conversation",
+      "ok": true,
+      "callerRequests": 5,
+      "verified": 4,
+      "downstream": 2,
+      "receipt": true,
+      "diskIntact": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "claude",
+      "scenario": "deny-read",
+      "ok": true,
+      "callerRequests": 2,
+      "verified": 1,
+      "downstream": 1,
+      "receipt": true,
+      "diskIntact": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "codex",
+      "scenario": "deny-read",
+      "ok": true,
+      "callerRequests": 2,
+      "verified": 1,
+      "downstream": 1,
+      "receipt": true,
+      "diskIntact": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "zcode",
+      "scenario": "deny-read",
+      "ok": true,
+      "callerRequests": 2,
+      "verified": 1,
+      "downstream": 1,
+      "receipt": true,
+      "diskIntact": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "claude",
+      "scenario": "deny-write",
+      "ok": true,
+      "callerRequests": 2,
+      "verified": 1,
+      "downstream": 1,
+      "receipt": true,
+      "diskIntact": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "codex",
+      "scenario": "deny-write",
+      "ok": true,
+      "callerRequests": 2,
+      "verified": 1,
+      "downstream": 1,
+      "receipt": true,
+      "diskIntact": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "zcode",
+      "scenario": "deny-write",
+      "ok": true,
+      "callerRequests": 2,
+      "verified": 1,
+      "downstream": 1,
+      "receipt": true,
+      "diskIntact": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "claude",
+      "scenario": "deny-command",
+      "ok": true,
+      "callerRequests": 2,
+      "verified": 1,
+      "downstream": 1,
+      "receipt": true,
+      "diskIntact": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "codex",
+      "scenario": "deny-command",
+      "ok": true,
+      "callerRequests": 2,
+      "verified": 1,
+      "downstream": 1,
+      "receipt": true,
+      "diskIntact": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "zcode",
+      "scenario": "deny-command",
+      "ok": true,
+      "callerRequests": 2,
+      "verified": 1,
+      "downstream": 1,
+      "receipt": true,
+      "diskIntact": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "claude",
+      "scenario": "stream-fault",
+      "ok": true,
+      "callerRequests": 5,
+      "verified": 4,
+      "downstream": 3,
+      "receipt": true,
+      "diskIntact": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "codex",
+      "scenario": "stream-fault",
+      "ok": true,
+      "callerRequests": 5,
+      "verified": 4,
+      "downstream": 3,
+      "receipt": true,
+      "diskIntact": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "zcode",
+      "scenario": "stream-fault",
+      "ok": true,
+      "callerRequests": 5,
+      "verified": 4,
+      "downstream": 3,
+      "receipt": true,
+      "diskIntact": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "claude",
+      "scenario": "timeout",
+      "ok": true,
+      "callerRequests": 5,
+      "verified": 4,
+      "downstream": 3,
+      "receipt": true,
+      "diskIntact": true,
+      "disconnected": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "codex",
+      "scenario": "timeout",
+      "ok": true,
+      "callerRequests": 5,
+      "verified": 4,
+      "downstream": 3,
+      "receipt": true,
+      "diskIntact": true,
+      "disconnected": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "zcode",
+      "scenario": "timeout",
+      "ok": true,
+      "callerRequests": 5,
+      "verified": 4,
+      "downstream": 3,
+      "receipt": true,
+      "diskIntact": true,
+      "disconnected": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "claude",
+      "scenario": "host-stop",
+      "ok": true,
+      "callerRequests": 1,
+      "downstream": 1,
+      "disconnected": true,
+      "diskIntact": true,
+      "portsReleased": true,
+      "signalSent": true
+    },
+    {
+      "caller": "codex",
+      "scenario": "host-stop",
+      "ok": true,
+      "callerRequests": 1,
+      "downstream": 1,
+      "disconnected": true,
+      "diskIntact": true,
+      "portsReleased": true,
+      "signalSent": true
+    },
+    {
+      "caller": "zcode",
+      "scenario": "host-stop",
+      "ok": true,
+      "callerRequests": 1,
+      "downstream": 1,
+      "disconnected": true,
+      "diskIntact": true,
+      "portsReleased": true,
+      "signalSent": true
+    },
+    {
+      "caller": "claude",
+      "scenario": "no-grant",
+      "ok": true,
+      "callerRequests": 2,
+      "verified": 1,
+      "downstream": 0,
+      "receipt": true,
+      "diskIntact": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "codex",
+      "scenario": "no-grant",
+      "ok": true,
+      "callerRequests": 2,
+      "verified": 1,
+      "downstream": 0,
+      "receipt": true,
+      "diskIntact": true,
+      "portsReleased": true
+    },
+    {
+      "caller": "zcode",
+      "scenario": "no-grant",
+      "ok": true,
+      "callerRequests": 2,
+      "verified": 1,
+      "downstream": 0,
+      "receipt": true,
+      "diskIntact": true,
+      "portsReleased": true
+    }
+  ]
+}

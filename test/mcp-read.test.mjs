@@ -66,10 +66,20 @@ test('read approval excludes paths outside the workspace, hidden paths, director
   })
 })
 
-test('a link to another file is never a single-file read target', { skip: process.platform === 'win32' }, async () => {
-  await workspace(async ({ cwd, reads }) => {
-    await symlink('sample.txt', join(cwd, 'alias'))
-    assert.equal(await reads.approve({ toolCall: file('sym', 'alias'), options }, noForm, signal()), undefined)
+test('a link to another file is never a single-file read target', async () => {
+  await workspace(async ({ cwd, root, reads }) => {
+    const windows = process.platform === 'win32'
+    const sibling = join(root, 'sibling')
+    await mkdir(sibling)
+    await writeFile(join(sibling, 'other.txt'), 'outside')
+    // Windows directory junctions work without permission to create file symlinks.
+    await symlink(sibling, join(cwd, 'linked'), windows ? 'junction' : 'dir')
+    const throughLink = file('parent', join('linked', 'other.txt'))
+    assert.equal(await reads.approve({ toolCall: throughLink, options }, noForm, signal()), undefined)
+    if (!windows) {
+      await symlink('sample.txt', join(cwd, 'alias'))
+      assert.equal(await reads.approve({ toolCall: file('sym', 'alias'), options }, noForm, signal()), undefined)
+    }
     await link(join(cwd, 'sample.txt'), join(cwd, 'hard'))
     assert.equal(await reads.approve({ toolCall: file('hard', 'hard'), options }, noForm, signal()), undefined)
   })

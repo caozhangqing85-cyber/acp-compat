@@ -42,8 +42,33 @@ test('check works offline with only Node, no client and no user files', () =>
     assert.equal(text.status, 0)
     assert.match(text.stdout, /^acp-compat check PASS · 自检通过/)
     assert.match(text.stdout, /MCP/)
-    assert.match(text.stdout, /SSE/)
+    assert.match(text.stdout, /SSE auto OFF .*normal for offline checks/i)
     assert.deepEqual(await readdir(opts.cwd), [])
+  }))
+
+test('check reports a missing or unwritable scratch directory without echoing it', () =>
+  withScratch(async ({ cwd, env, root }) => {
+    const args = [process.execPath, cli, 'check']
+    if (process.platform === 'darwin') {
+      if (!await sandboxAvailable()) return
+      const policy = '(version 1)(allow default)(deny file-write* (subpath "/private/tmp"))'
+      args.unshift('/usr/bin/sandbox-exec', '-p', policy)
+    } else {
+      const file = join(cwd, 'PRIVATE_FILE')
+      await writeFile(file, '')
+      Object.assign(env, { TMPDIR: file, TEMP: file, TMP: file })
+    }
+    for (const json of [false, true]) {
+      const result = spawnSync(args[0], [...args.slice(1), ...(json ? ['--json'] : [])],
+        { cwd, env, encoding: 'utf8', timeout: 10000 })
+      assert.ifError(result.error)
+      assert.equal(result.status, 1, result.stderr)
+      assert.equal(result.stderr, '')
+      assert.ok(!result.stdout.includes(root))
+      assert.doesNotMatch(result.stdout, /PRIVATE_FILE|[.]mjs/)
+      if (json) assert.equal(JSON.parse(result.stdout).error, 'TEMP_UNAVAILABLE')
+      else assert.match(result.stdout, /TEMP_UNAVAILABLE[\s\S]*临时目录/)
+    }
   }))
 
 test('check searches only the requested client without executing it', () =>

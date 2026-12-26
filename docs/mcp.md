@@ -291,6 +291,7 @@ After interruption, inspect disk changes and command records. Omit `session` to 
 | `CWD_MISSING` | Create the folder or pass an existing directory to `--cwd`. |
 | `CWD_NOT_DIRECTORY` | A path component is a file. Choose a directory. |
 | `CWD_UNAVAILABLE` | Check directory permissions, mounts and symbolic links. |
+| `TEMP_UNAVAILABLE` | Check free space and write access in the system temporary directory. The macOS sandbox uses `/private/tmp`. |
 | `AGENT_NOT_FOUND` | Check `opencode --version` or replace `-- opencode acp` with `--sample` for configuration. |
 | `USAGE` | Check the client name and the `--` separator. Choose either `--sample` or an agent command. |
 | `INVALID_ARGUMENTS` | Pass only the documented fields. Omit `session` on the first call. |

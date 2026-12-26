@@ -151,7 +151,7 @@ node bin/acp-compat run -- opencode acp
 
 `run --fix cancel,empty -- opencode acp` 可以拦截停止后迟到的批准，识别缺少正文和工具活动的空回复。`demo` 离线复现停止与审批的时序问题。`probe` 在 macOS 临时环境中检查握手。`orca` 入口专门适配特定宿主的启动参数。
 
-[早期四款 Agent 对照](docs/validation.md)和[签名桌面版实测](docs/packaged.md)来自 0.2.0 原型，独立于上面的 MCP 测试。
+0.4.0 另做了 4 组[正式版 Orca 桌面实测](docs/packaged.md)，走 ACP 直连。断流后在原聊天里手动重发，OpenCode 历史中出现了两份相同的提问。建议先核对已执行的操作，再开新聊天继续。[早期四款 Agent 对照](docs/validation.md)来自 0.2.0 原型。
 
 ## 参与开发
 

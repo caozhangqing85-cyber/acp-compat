@@ -190,3 +190,44 @@ await report('docs/mcp-read-results.json', new Set(['deny', 'no-form', 'decline'
 })
 assert.equal(passed, 71, 'Incomplete release checks')
 console.log('Verified', passed, 'observations for', version, '· runtime SHA-256', runtimeSha256)
+
+// The signed desktop uses the direct ACP path. Keep its receipts separate
+// from the installed MCP CLI observations and the synthetic MCP client.
+const desktop = JSON.parse(await read('docs/packaged-current.json'))
+assert.equal(desktop.bridge, version)
+assert.equal(desktop.runtimeSha256, runtimeSha256)
+assert.equal(desktop.agent, versions.opencode)
+const { chat, actions, inference, resend } = desktop.runs
+assert.deepEqual(Object.keys(desktop.runs).sort(), ['actions', 'chat', 'inference', 'resend'])
+for (const row of Object.values(desktop.runs)) {
+  assert.equal(row.profile, 'opencode')
+  assert.equal(row.orca, '1.4.321')
+  assert.equal(row.stage, 'complete')
+  for (const key of ['ok', 'packaged', 'singleInstanceLock', 'privateSocket', 'isolatedPaths',
+    'boundaryChecked', 'signatureVerified', 'exited']) assert.equal(row[key], true, key)
+}
+for (const run of [chat, actions]) {
+  assert.ok(run.syntheticModel && run.reloadWithoutReplay && run.restart.withoutReplay &&
+    run.restart.continued && run.restart.freshChat)
+}
+for (const fault of ['partial', 'slow', 'reset']) {
+  assert.ok(chat[fault].failed && chat[fault].calls === 1 && !chat[fault].prefixRetained)
+  assert.equal(chat.history.fragmentsInNextRequest[fault], false)
+}
+assert.ok(chat.stop.disconnected && chat.beforeHeaders.disconnected && chat.afterStop && chat.afterEarlyStop)
+assert.equal(chat.history.completedPairs, 11)
+assert.deepEqual(actions.commandControl, { starts: 2, finishes: 1, stoppedRunCompleted: false })
+assert.equal(actions.actions.length, 19)
+assert.ok(actions.actions.every(row => row.diskChecked && row.unchangedUntilClick))
+for (const run of [inference, resend]) {
+  assert.equal(run.syntheticModel, false)
+  assert.equal(run.dialog.length, 3)
+  assert.equal(run.requests, run === resend ? 4 : 3)
+  assert.equal(run.requests, run.prompts)
+  assert.ok(run.dialog.every((row, i) => row.exact && row.stopped && row.priorPairsExact &&
+    row.priorPairs === i && row.modelChars > 0 && row.modelChars === row.clientChars))
+}
+assert.ok(resend.recovery.visible && resend.recovery.manual && resend.recovery.exact)
+assert.ok([1, 2].includes(resend.recovery.questionCopies))
+assert.equal(resend.dialog[2].historyExact, resend.recovery.questionCopies === 1)
+console.log('Verified four additional signed desktop runs over direct ACP')

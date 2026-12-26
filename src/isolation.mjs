@@ -78,19 +78,23 @@ export function isolatedEnv(root) {
 
 export async function withScratch(job) {
   const parent = process.platform === 'darwin' ? '/private/tmp' : tmpdir()
-  const root = await mkdtemp(join(await realpath(parent), 'acp-compat-'))
+  let root
+  try { root = await mkdtemp(join(await realpath(parent), 'acp-compat-')) }
+  catch { throw new Error('TEMP_UNAVAILABLE') }
   const controller = new AbortController()
   const signals = ['SIGINT', 'SIGTERM', 'SIGHUP']
   const stop = () => controller.abort()
   for (const signal of signals) process.on(signal, stop)
   try {
     const cwd = join(root, 'work')
-    await mkdir(cwd, { mode: 0o700 })
     const env = isolatedEnv(root)
-    if (process.platform === 'win32') {
-      await mkdir(env.APPDATA)
-      await mkdir(env.LOCALAPPDATA)
-    }
+    try {
+      await mkdir(cwd, { mode: 0o700 })
+      if (process.platform === 'win32') {
+        await mkdir(env.APPDATA)
+        await mkdir(env.LOCALAPPDATA)
+      }
+    } catch { throw new Error('TEMP_UNAVAILABLE') }
     const result = await job({ root, cwd, env, signal: controller.signal })
     if (controller.signal.aborted) throw new Error('INTERRUPTED')
     return result

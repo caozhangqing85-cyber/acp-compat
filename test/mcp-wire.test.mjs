@@ -135,8 +135,7 @@ test('bad MCP frames are bounded and carry no prompt content into diagnostics', 
   await withScratch(({ cwd, env }) => {
     const run = input => {
       const result = spawnSync(process.execPath, args(cwd, agent), { cwd, env, input, encoding: 'utf8', timeout: 6000 })
-      // Closing the input pipe while the parent is sending an oversized frame can yield EPIPE.
-      if (result.error?.code !== 'EPIPE') assert.ifError(result.error)
+      assert.ifError(result.error)
       assert.doesNotMatch(result.stdout + result.stderr, /PRIVATE_SENTINEL|\.mjs/)
       return result
     }
@@ -145,7 +144,17 @@ test('bad MCP frames are bounded and carry no prompt content into diagnostics', 
       assert.equal(reply.id, null)
       assert.equal(reply.error.code, code)
     }
-    const large = run('PRIVATE_SENTINEL' + 'a'.repeat(8 * 1024 * 1024) + '\n')
-    assert.notEqual(large.status, 0)
+    // End at the first oversized byte. Extra writes after the server closes
+    // race with the intended diagnostic (EOF on Windows, EPIPE on Unix).
+    const ping = JSON.stringify({ jsonrpc: '2.0', method: 'ping', id: 9, params: { text: 'PRIVATE_SENTINEL' } })
+    const boundary = ping.padEnd(1024 * 1024, ' ')
+    const exact = run(boundary + '\n')
+    assert.equal(exact.status, 0)
+    assert.equal(exact.stderr, '')
+    assert.deepEqual(JSON.parse(exact.stdout), { jsonrpc: '2.0', id: 9, result: {} })
+    const large = run(boundary + ' ')
+    assert.equal(large.status, 1)
+    assert.equal(large.stdout, '')
+    assert.equal(large.stderr.trim(), 'acp-compat · FRAME_TOO_LARGE')
   })
 })

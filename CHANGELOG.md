@@ -8,6 +8,7 @@
 - Keep default denial and read-only forms. Opt into `--permission ask-tools` for one-time single-file changes and exact commands listed with `--allow-command`. Each form expires after 30 seconds by default. [Approval guide](docs/mcp.md#optional-file-approval).
 - Cover ten-turn histories, simultaneous approvals, cancellation and a stream cut after command execution. Fix client-specific lab path handling and native Windows executable lookup. Run the portable suite on Linux, macOS and Windows with Node.js 20 and 24.
 - Verify [71 release observations](lab/clients/README.md#release-matrix) against the shipped runtime. These include 66 cases using installed CLI clients and five using a synthetic MCP client.
+- Test [direct ACP in the signed Orca desktop app](docs/packaged.md) separately, including 19 permission decisions and manual recovery after interrupted local inference.
 
 ## 0.3.1 · 2026-12-26
 

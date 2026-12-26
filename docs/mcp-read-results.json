@@ -2,7 +2,7 @@
   "ok": true,
   "agent": "OpenCode",
   "version": "1.19.6",
-  "runtimeSha256": "67b82bc0d2aaa558aa1e289ebb706e95b83c20a602c05aa332f22280b6ce2ed3",
+  "runtimeSha256": "acf23fd08719f991bc2c890f136d45d1ef795b5d18eb5abb7b5f994d29259d77",
   "client": "synthetic MCP client",
   "model": "loopback fixture",
   "runs": [

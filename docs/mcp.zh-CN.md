@@ -264,6 +264,7 @@ node bin/acp-compat config --client codex --cwd "./example-project" --permission
 | `CWD_MISSING` | `--cwd` 指向的目录不存在。先建文件夹，或改成已存在的路径。 |
 | `CWD_NOT_DIRECTORY` | 路径中某一段是文件。选择包含它的文件夹。 |
 | `CWD_UNAVAILABLE` | 检查访问权限、失效挂载或循环符号链接，换用自己能进入的文件夹。 |
+| `TEMP_UNAVAILABLE` | 检查系统临时目录是否存在、可写且空间充足。macOS 的隔离自检使用 `/private/tmp`。 |
 | `AGENT_NOT_FOUND` | 检查 `opencode --version`。没有安装时先用 `--sample`，去掉 `-- opencode acp`。 |
 | `USAGE` | 检查客户端名、参数顺序和 `--` 分隔符。`--sample` 与真实 Agent 命令二选一。 |
 | 运行 `mcp` 后没有输出 | 服务正在等待客户端消息。按 Ctrl+C 退出，手动试用请执行 `demo --mcp`。 |

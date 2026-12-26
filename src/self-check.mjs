@@ -108,7 +108,7 @@ export async function selfCheck(command = [], opts = {}) {
 }
 
 const streamHints = {
-  missing: 'No inline provider · 没有内联提供方配置，详见 docs/behavior.md',
+  missing: 'No inline provider · 未提供内联模型配置，详见 docs/mcp.zh-CN.md',
   unsupported: 'Unsupported provider · 请核对内联配置和提供方，详见 docs/behavior.md',
   disabled: 'Disabled by --stream off · 已明确关闭',
   eligible: 'HTTPS requires opt-in · 确认信任本机转发后，可选 --stream required'
@@ -118,6 +118,7 @@ function hint(report) {
   const code = report.error
   if (Object.hasOwn(workspaceHints, code)) return workspaceHints[code]
   switch (code) {
+    case 'TEMP_UNAVAILABLE': return 'Check temporary storage and permissions · 请检查系统临时目录是否存在、可写且空间充足'
     case 'EXERCISE_UNAVAILABLE': return 'Requires Apple silicon and sandbox-exec · 请去掉 --exercise 做普通自检'
     case 'EXERCISE_PATH': return 'Check ACP_LAB_* overrides · 请使用绝对路径或移除临时路径变量'
     case 'EXERCISE_FILES':
@@ -167,8 +168,11 @@ export function describeCheck(report) {
   if (agent) lines.push('ACP ' + agent.stage + ' · handshake ' + (agent.handshake ? 'OK' : '—') +
     ' · session ' + (agent.session ? 'OK' : '—') + ' · 仅探测握手和会话')
   lines.push('SSE samples ' + (detector.ok ? 'PASS' : 'FAIL') + ' · 离线检查正常与截断样例')
+  const missingLocal = stream.mode === 'auto' && stream.status === 'missing'
+  const hintText = missingLocal ? 'Normal for offline checks · 离线自检时属正常情况，真实断流检测条件见 docs/mcp.zh-CN.md'
+    : streamHints[stream.status]
   lines.push((exercise ? '当前终端 · ' : '') + 'SSE ' + stream.mode +
-    (stream.enabled ? ' ON · 当前环境符合断流检测条件' : ' OFF · ' + streamHints[stream.status]))
+    (stream.enabled ? ' ON · 当前环境符合断流检测条件' : ' OFF · ' + hintText))
   lines.push('Host settings may differ · 助手环境可能不同。未发送真实模型请求，也未验证登录或模型回复。')
   if (!report.ok) lines.push(hint(report))
   return lines.join('\n')

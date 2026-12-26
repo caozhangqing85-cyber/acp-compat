@@ -151,7 +151,7 @@ node bin/acp-compat run -- opencode acp
 
 Use `run --fix cancel,empty -- opencode acp` to guard against late approvals and empty turns. `demo` reproduces an approval race offline. `probe` checks a trusted program's handshake in a disposable macOS environment. `orca` is an optional launch adapter for clients using that specific command convention.
 
-The [earlier ACP comparison](docs/validation.md) and [signed desktop tests](docs/packaged.md) cover the 0.2.0 prototype. Their results are separate from the MCP matrix above.
+Four [signed Orca desktop runs](docs/packaged.md) tested direct ACP separately in 0.4.0. Manually resending a failed prompt in the same chat left two copies of the question in OpenCode history. Check for side effects and start a new chat before retrying. The [four-agent comparison](docs/validation.md) covers the 0.2.0 prototype.
 
 ## Development
 

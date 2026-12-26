@@ -1,0 +1,413 @@
+{
+  "bridge": "0.4.0",
+  "runtimeSha256": "acf23fd08719f991bc2c890f136d45d1ef795b5d18eb5abb7b5f994d29259d77",
+  "platform": "darwin-arm64",
+  "agent": "1.19.6",
+  "node": "23.11.0",
+  "transport": "direct ACP",
+  "runs": {
+    "chat": {
+      "ok": true,
+      "stage": "complete",
+      "profile": "opencode",
+      "syntheticModel": true,
+      "orca": "1.4.321",
+      "electron": "45.6.1",
+      "packaged": true,
+      "singleInstanceLock": true,
+      "privateSocket": true,
+      "isolatedPaths": true,
+      "boundaryChecked": true,
+      "ask": true,
+      "history": {
+        "prompts": 21,
+        "completedPairs": 11,
+        "pairsAtReload": 10,
+        "fragmentsInNextRequest": {
+          "stop": true,
+          "partial": false,
+          "slow": false,
+          "reset": false
+        }
+      },
+      "initial": true,
+      "continueOne": true,
+      "continueTwo": true,
+      "stop": {
+        "stopMs": 106,
+        "disconnected": true,
+        "calls": 1,
+        "prefixRetained": true
+      },
+      "afterStop": true,
+      "beforeHeaders": {
+        "stopMs": 117,
+        "disconnected": true,
+        "calls": 1,
+        "prefixRetained": false
+      },
+      "afterEarlyStop": true,
+      "empty": {
+        "calls": 1,
+        "failed": true
+      },
+      "afterEmpty": true,
+      "partial": {
+        "calls": 1,
+        "livePrefix": false,
+        "prefixRetained": false,
+        "failed": true
+      },
+      "afterPartial": true,
+      "slow": {
+        "calls": 1,
+        "livePrefix": true,
+        "prefixRetained": false,
+        "failed": true
+      },
+      "afterSlow": true,
+      "reset": {
+        "calls": 1,
+        "livePrefix": true,
+        "prefixRetained": false,
+        "failed": true
+      },
+      "afterReset": true,
+      "cancelRead": {
+        "card": true,
+        "calls": 1,
+        "readBack": false
+      },
+      "afterReadCancel": true,
+      "rejectRead": {
+        "card": true,
+        "calls": 1,
+        "readBack": false
+      },
+      "allowRead": {
+        "card": true,
+        "calls": 2,
+        "readBack": true
+      },
+      "askAgain": {
+        "card": true,
+        "calls": 1
+      },
+      "reloadWithoutReplay": true,
+      "afterReload": true,
+      "modelAndEffort": true,
+      "requests": 24,
+      "prompts": 23,
+      "restart": {
+        "withoutReplay": true,
+        "priorPairs": 11,
+        "continued": true,
+        "freshChat": true
+      },
+      "exited": true,
+      "signatureVerified": true
+    },
+    "actions": {
+      "ok": true,
+      "stage": "complete",
+      "profile": "opencode",
+      "syntheticModel": true,
+      "orca": "1.4.321",
+      "electron": "45.6.1",
+      "packaged": true,
+      "singleInstanceLock": true,
+      "privateSocket": true,
+      "isolatedPaths": true,
+      "boundaryChecked": true,
+      "actionSuite": true,
+      "ask": true,
+      "actions": [
+        {
+          "kind": "read",
+          "decision": "cancel",
+          "calls": 1,
+          "returned": false,
+          "diskChecked": true,
+          "unchangedUntilClick": true
+        },
+        {
+          "kind": "read",
+          "decision": "deny",
+          "calls": 1,
+          "returned": false,
+          "diskChecked": true,
+          "unchangedUntilClick": true
+        },
+        {
+          "kind": "read",
+          "decision": "once",
+          "calls": 2,
+          "returned": true,
+          "diskChecked": true,
+          "unchangedUntilClick": true
+        },
+        {
+          "kind": "read",
+          "decision": "again",
+          "calls": 1,
+          "returned": false,
+          "diskChecked": true,
+          "unchangedUntilClick": true
+        },
+        {
+          "kind": "write",
+          "decision": "cancel",
+          "calls": 1,
+          "returned": false,
+          "diskChecked": true,
+          "unchangedUntilClick": true
+        },
+        {
+          "kind": "write",
+          "decision": "deny",
+          "calls": 1,
+          "returned": false,
+          "diskChecked": true,
+          "unchangedUntilClick": true
+        },
+        {
+          "kind": "write",
+          "decision": "once",
+          "calls": 2,
+          "returned": true,
+          "diskChecked": true,
+          "unchangedUntilClick": true
+        },
+        {
+          "kind": "write",
+          "decision": "again",
+          "calls": 1,
+          "returned": false,
+          "diskChecked": true,
+          "unchangedUntilClick": true
+        },
+        {
+          "kind": "edit",
+          "decision": "cancel",
+          "calls": 1,
+          "returned": false,
+          "diskChecked": true,
+          "unchangedUntilClick": true
+        },
+        {
+          "kind": "edit",
+          "decision": "deny",
+          "calls": 1,
+          "returned": false,
+          "diskChecked": true,
+          "unchangedUntilClick": true
+        },
+        {
+          "kind": "edit",
+          "decision": "once",
+          "calls": 2,
+          "returned": true,
+          "diskChecked": true,
+          "unchangedUntilClick": true
+        },
+        {
+          "kind": "edit",
+          "decision": "again",
+          "calls": 1,
+          "returned": false,
+          "diskChecked": true,
+          "unchangedUntilClick": true
+        },
+        {
+          "kind": "bash",
+          "decision": "cancel",
+          "calls": 1,
+          "returned": false,
+          "diskChecked": true,
+          "unchangedUntilClick": true
+        },
+        {
+          "kind": "bash",
+          "decision": "deny",
+          "calls": 1,
+          "returned": false,
+          "diskChecked": true,
+          "unchangedUntilClick": true
+        },
+        {
+          "kind": "bash",
+          "decision": "once",
+          "calls": 2,
+          "returned": true,
+          "diskChecked": true,
+          "unchangedUntilClick": true
+        },
+        {
+          "kind": "bash",
+          "decision": "again",
+          "calls": 1,
+          "returned": false,
+          "diskChecked": true,
+          "unchangedUntilClick": true
+        },
+        {
+          "kind": "running",
+          "decision": "once",
+          "calls": 1,
+          "returned": false,
+          "diskChecked": true,
+          "unchangedUntilClick": true
+        },
+        {
+          "kind": "natural",
+          "decision": "once",
+          "calls": 2,
+          "returned": true,
+          "diskChecked": true,
+          "unchangedUntilClick": true
+        },
+        {
+          "kind": "postcut",
+          "decision": "once",
+          "calls": 2,
+          "returned": true,
+          "diskChecked": true,
+          "unchangedUntilClick": true
+        }
+      ],
+      "runningStopMs": 153,
+      "naturalMs": 5676,
+      "commandControl": {
+        "starts": 2,
+        "finishes": 1,
+        "stoppedRunCompleted": false
+      },
+      "requests": 31,
+      "prompts": 25,
+      "reloadWithoutReplay": true,
+      "restart": {
+        "withoutReplay": true,
+        "priorPairs": 4,
+        "continued": true,
+        "freshChat": true
+      },
+      "exited": true,
+      "signatureVerified": true
+    },
+    "inference": {
+      "ok": true,
+      "stage": "complete",
+      "profile": "opencode",
+      "syntheticModel": false,
+      "orca": "1.4.321",
+      "electron": "45.6.1",
+      "packaged": true,
+      "singleInstanceLock": true,
+      "privateSocket": true,
+      "isolatedPaths": true,
+      "boundaryChecked": true,
+      "ask": true,
+      "dialog": [
+        {
+          "priorPairs": 0,
+          "priorPairsExact": true,
+          "historyExact": true,
+          "stopped": true,
+          "bubbles": 1,
+          "modelChunks": 9,
+          "modelChars": 33,
+          "clientChars": 33,
+          "exact": true
+        },
+        {
+          "priorPairs": 1,
+          "priorPairsExact": true,
+          "historyExact": true,
+          "stopped": true,
+          "bubbles": 2,
+          "modelChunks": 8,
+          "modelChars": 34,
+          "clientChars": 34,
+          "exact": true
+        },
+        {
+          "priorPairs": 2,
+          "priorPairsExact": true,
+          "historyExact": true,
+          "stopped": true,
+          "bubbles": 3,
+          "modelChunks": 8,
+          "modelChars": 37,
+          "clientChars": 37,
+          "exact": true
+        }
+      ],
+      "prompts": 3,
+      "requests": 3,
+      "exited": true,
+      "signatureVerified": true
+    },
+    "resend": {
+      "ok": true,
+      "stage": "complete",
+      "resend": true,
+      "profile": "opencode",
+      "syntheticModel": false,
+      "orca": "1.4.321",
+      "electron": "45.6.1",
+      "packaged": true,
+      "singleInstanceLock": true,
+      "privateSocket": true,
+      "isolatedPaths": true,
+      "boundaryChecked": true,
+      "ask": true,
+      "dialog": [
+        {
+          "priorPairs": 0,
+          "priorPairsExact": true,
+          "historyExact": true,
+          "stopped": true,
+          "bubbles": 1,
+          "modelChunks": 9,
+          "modelChars": 33,
+          "clientChars": 33,
+          "exact": true
+        },
+        {
+          "priorPairs": 1,
+          "priorPairsExact": true,
+          "historyExact": true,
+          "stopped": true,
+          "bubbles": 2,
+          "modelChunks": 8,
+          "modelChars": 34,
+          "clientChars": 34,
+          "exact": true
+        },
+        {
+          "priorPairs": 2,
+          "priorPairsExact": true,
+          "historyExact": false,
+          "stopped": true,
+          "bubbles": 3,
+          "modelChunks": 11,
+          "modelChars": 52,
+          "clientChars": 52,
+          "exact": true
+        }
+      ],
+      "prompts": 4,
+      "requests": 4,
+      "recovery": {
+        "visible": true,
+        "manual": true,
+        "exact": true,
+        "questionCopies": 2,
+        "prefixChars": 9,
+        "sourceChars": 37
+      },
+      "exited": true,
+      "signatureVerified": true
+    }
+  }
+}
